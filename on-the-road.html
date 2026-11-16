@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- The sha256 is of the one-line <script> below: change that line and
+       this hash must change with it. Adding a new source: README, "Security". -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Effects that need JavaScript start hidden only when this class is set,
+       so a visitor without scripts never meets a blank state. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- ===== EDIT ME: page title (shows in the browser tab) ===== -->
+  <title>On the road — Hao Bui</title>
+
+  <!-- ===== EDIT ME: description for Google & link previews ===== -->
+  <meta name="description" content="Where Hao Bui has been with a camera: the places, the photos and the vlogs." />
+
+  <meta property="og:title" content="On the road — Hao Bui" />
+  <meta property="og:description" content="Where Hao Bui has been with a camera: the places, the photos and the vlogs." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://directedbyhao.com/on-the-road" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">Hao Bui</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="index.html#work">Work</a>
+      <a href="index.html#services">Services</a>
+      <a href="on-the-road.html" aria-current="page">On the road</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="top" class="chapter road-intro">
+      <h1 class="chapter-title">On the road</h1>
+      <!-- EDIT ME: the line under the title -->
+      <p class="road-line">Where Hao has been with a camera: the places, the photos and the vlogs.</p>
+      <p class="road-links">
+        <a class="btn" href="https://www.youtube.com/@haoismylife/videos" target="_blank" rel="noopener noreferrer">All videos on YouTube</a>
+        <a class="btn" href="https://www.instagram.com/directedbyhao/" target="_blank" rel="noopener noreferrer">More on Instagram</a>
+      </p>
+    </section>
+
+    <!-- ============================================================
+         PLACES
+         One <li class="place"> per place, in the order the route visits
+         them. A pin can be a city or a whole region; each item's
+         date-and-place line names the city.
+         EDIT ME: to add a place copy a whole <li class="place"> block.
+         data-lat / data-lon are decimal degrees (south and west negative);
+         data-country is the country's name, spelled the same way every
+         time. Each photo or vlog is an <li>: the picture (or the YouTube
+         link around its thumbnail), then the title, the date and place,
+         and an optional <p class="media-line">. Photos go in
+         assets/images/places/<city>/.
+         ============================================================ -->
+    <section id="places" class="chapter">
+      <h2 class="chapter-title" data-reveal>Places</h2>
+      <ol class="places">
+      <li class="place" data-lat="42.36" data-lon="-71.06" data-country="United States">
+        <h3 class="place-name">Boston</h3>
+        <ul class="place-media">
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=KWWlFXTKTdw" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/KWWlFXTKTdw/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Reuniting with all of my friends in Boston!</p>
+            <p class="media-when mono">Jun 19, 2026 · Boston</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=RHHK4rMCw3A" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/RHHK4rMCw3A/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">life in america 🇺🇸 umass amherst dining hall, fenway, car incident, &amp; more</p>
+            <p class="media-when mono">Jul 10, 2026 · Massachusetts</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=8IEeTH36jbw" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/8IEeTH36jbw/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Making the Most of My Last Days Before University</p>
+            <p class="media-when mono">Jun 28, 2026</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=O41Cu7dW2po" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/O41Cu7dW2po/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">My friend did NOT make it through the night...</p>
+            <p class="media-when mono">Aug 10, 2026</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=MrP6YWVoFFE" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/MrP6YWVoFFE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">First week back home after studying abroad...</p>
+            <p class="media-when mono">Jun 15, 2026 · Massachusetts</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=nN7LcE9YkXw" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/nN7LcE9YkXw/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">going to my first ever trip to the mountains! 🏔️</p>
+            <p class="media-when mono">Jun 21, 2026 · Thornton, NH</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="38.90" data-lon="-77.04" data-country="United States">
+        <h3 class="place-name">Washington, DC</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/washington-dc/washington-dc-on-detour.jpg" alt="On detour" width="674" height="1200" loading="lazy" />
+            <p class="media-title">On detour</p>
+            <p class="media-when mono">Aug 13, 2024 · Washington, DC</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="34.77" data-lon="-82.62" data-country="United States">
+        <h3 class="place-name">Upstate SC</h3>
+        <ul class="place-media">
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=d-yabYQ1DlU" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/d-yabYQ1DlU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Trip Vlog ✈️ south carolina w/ my friends | clemson uni, secret santa, &amp; more!</p>
+            <p class="media-when mono">Aug 28, 2026 · Clemson, SC</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=i70SC0lMAQ4" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/i70SC0lMAQ4/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Using DJI Action 5 Pro &amp; Insta360 Ace Pro 2 to vlog in South Carolina</p>
+            <p class="media-when mono">Aug 30, 2026 · South Carolina</p>
+          </li>
+          <li>
+            <img src="assets/images/places/upstate-sc/greenville-down-by-the-river.jpg" alt="Down by the river" width="679" height="1200" loading="lazy" />
+            <p class="media-title">Down by the river</p>
+            <p class="media-when mono">Dec 21, 2024 · Greenville, SC</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="29.76" data-lon="-95.37" data-country="United States">
+        <h3 class="place-name">Houston, TX</h3>
+        <ul class="place-media">
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=Km63-wTDMJc" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/Km63-wTDMJc/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">shooting range in Texas 🇺🇸 reunion, ultimate jenga, &amp; famous restaurants!</p>
+            <p class="media-when mono">Jul 15, 2026 · Houston, TX</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=AEY292PFZ9A" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/AEY292PFZ9A/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">trying the BEST INDIAN restaurant in texas | part 2</p>
+            <p class="media-when mono">Jul 18, 2026 · Houston, TX</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="39.74" data-lon="-104.99" data-country="United States">
+        <h3 class="place-name">Denver, CO</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/denver/denver-red-rocks.jpg" alt="Red Rocks Amphitheatre" width="900" height="1200" loading="lazy" />
+            <p class="media-title">Red Rocks Amphitheatre</p>
+            <p class="media-when mono">Sep 6, 2026 · Denver, CO</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="34.05" data-lon="-118.24" data-country="United States">
+        <h3 class="place-name">Los Angeles, CA</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/los-angeles/los-angeles-matcha.jpg" alt="Matcha for the table" width="900" height="1200" loading="lazy" />
+            <p class="media-title">Matcha for the table</p>
+            <p class="media-when mono">Los Angeles, CA</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="37.56" data-lon="-122.32" data-country="United States">
+        <h3 class="place-name">Bay Area</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/bay-area/san-francisco-golden-gate.jpg" alt="Golden Gate Bridge" width="900" height="1200" loading="lazy" />
+            <p class="media-title">Golden Gate Bridge</p>
+            <p class="media-when mono">Jan 12, 2024 · San Francisco, CA</p>
+          </li>
+          <li>
+            <img src="assets/images/places/bay-area/san-jose-city-lights.jpg" alt="City lights from the hills" width="900" height="1200" loading="lazy" />
+            <p class="media-title">City lights from the hills</p>
+            <p class="media-when mono">Jul 5, 2026 · San Jose, CA</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="49.28" data-lon="-123.12" data-country="Canada">
+        <h3 class="place-name">Vancouver, BC</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/vancouver/vancouver-from-the-plane.jpg" alt="Mountains from the plane" width="900" height="1200" loading="lazy" />
+            <p class="media-title">Mountains from the plane</p>
+            <p class="media-when mono">Jan 3, 2024 · Vancouver, BC</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="35.68" data-lon="139.69" data-country="Japan">
+        <h3 class="place-name">Tokyo</h3>
+        <ul class="place-media">
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=p2HqlSdWigQ" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/p2HqlSdWigQ/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Tokyo Travel Vlog 🇯🇵🎋teamlabs, shibuya, &amp; clubbing!</p>
+            <p class="media-when mono">Jun 7, 2026 · Tokyo</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=cBwflE8BXCk" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/cBwflE8BXCk/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Going to Kamakura, Japan for the first time! 🇯🇵</p>
+            <p class="media-when mono">Jun 11, 2026 · Kamakura</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="34.69" data-lon="135.50" data-country="Japan">
+        <h3 class="place-name">Osaka</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/osaka/osaka-dotonbori-at-night.jpg" alt="Dotonbori at night" width="1200" height="800" loading="lazy" />
+            <p class="media-title">Dotonbori at night</p>
+            <p class="media-when mono">Jun 28, 2025 · Osaka</p>
+          </li>
+          <li>
+            <img src="assets/images/places/osaka/kyoto-temple-terrace.jpg" alt="Kyoto from the temple terrace" width="1200" height="800" loading="lazy" />
+            <p class="media-title">Kyoto from the temple terrace</p>
+            <p class="media-when mono">Jul 1, 2025 · Kyoto</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=75qz000qqRM" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/75qz000qqRM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">My first time in Japan 🇯🇵 sushiro, osaka castle, dotonbori, &amp; round 1</p>
+            <p class="media-when mono">May 22, 2026 · Osaka</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=_z2TglgmZYM" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/_z2TglgmZYM/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Spend a day with us at Osaka Expo 🇯🇵 [Japan Vlog]</p>
+            <p class="media-when mono">May 24, 2026 · Osaka</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=UdFOj7p3zQo" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/UdFOj7p3zQo/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Our trip to Kyoto, Japan for only 3 days! 🇯🇵</p>
+            <p class="media-when mono">Jun 5, 2026 · Kyoto</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="33.50" data-lon="126.53" data-country="South Korea">
+        <h3 class="place-name">Jeju</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/jeju/jeju-coast-at-dusk.jpg" alt="Jeju coast at dusk" width="1200" height="675" loading="lazy" />
+            <p class="media-title">Jeju coast at dusk</p>
+            <p class="media-when mono">Jun 9, 2025 · Jeju, South Korea</p>
+          </li>
+          <li>
+            <img src="assets/images/places/jeju/jeju-island.jpg" alt="Jeju Island" width="960" height="1200" loading="lazy" />
+            <p class="media-title">Jeju Island</p>
+            <p class="media-when mono">Jeju, South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=49sC7HdDQOE" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/49sC7HdDQOE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">The BEST 2 Day Jeju itinerary you'll ever need 🇰🇷</p>
+            <p class="media-when mono">Apr 17, 2026 · Jeju</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="37.57" data-lon="126.98" data-country="South Korea">
+        <h3 class="place-name">Seoul</h3>
+        <ul class="place-media">
+          <li>
+            <img src="assets/images/places/seoul/seoul-cherry-blossoms-at-night.jpg" alt="Cherry blossoms at night" width="900" height="1200" loading="lazy" />
+            <p class="media-title">Cherry blossoms at night</p>
+            <p class="media-when mono">Apr 7, 2025 · Seoul</p>
+          </li>
+          <li>
+            <img src="assets/images/places/seoul/seoul-cherry-blossom.jpg" alt="Cherry blossom" width="960" height="1200" loading="lazy" />
+            <p class="media-title">Cherry blossom</p>
+            <p class="media-when mono">Seoul</p>
+          </li>
+          <li>
+            <img src="assets/images/places/seoul/gangneung-trip.jpg" alt="Trip to Gangneung" width="900" height="1200" loading="lazy" />
+            <p class="media-title">Trip to Gangneung</p>
+            <p class="media-when mono">Gangneung, South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=WGBGAz-tJzE" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/WGBGAz-tJzE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">The last 3 days of studying abroad in South Korea spring 2025</p>
+            <p class="media-when mono">May 18, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=HbRDkY7toI0" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/HbRDkY7toI0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">There's only 3 days left before we leave South Korea! 🇰🇷</p>
+            <p class="media-when mono">May 10, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=wv0Ya_H-gFU" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/wv0Ya_H-gFU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">the hardest part about studying abroad.</p>
+            <p class="media-when mono">May 10, 2026</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=VK0QRsWYsJI" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/VK0QRsWYsJI/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">The Final Showdown for Korea University's International Students</p>
+            <p class="media-when mono">May 8, 2026 · Seoul</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=WvmhSnLfiaE" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/WvmhSnLfiaE/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Every Cheers and Drink Taps from the Last 4 Months</p>
+            <p class="media-when mono">May 7, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=UuwQi7xA7-k" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/UuwQi7xA7-k/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">What Clubbing in Korea Really Looks Like. [Hao's POV]</p>
+            <p class="media-when mono">May 4, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=E-mQuZkKbO0" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/E-mQuZkKbO0/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Hao's DITL in Korea | final exam szn, learning calculus, &amp; liz's birthday!</p>
+            <p class="media-when mono">Apr 26, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=2CvKccMmL4A" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/2CvKccMmL4A/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Bryan's DITL in Korea | breakfast, ring shopping, &amp; more! [chinese ver.]</p>
+            <p class="media-when mono">Apr 24, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=K96o-76VnLo" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/K96o-76VnLo/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Insiya's DITL in Korea | matcha, cat cafe, shopping, &amp; friends</p>
+            <p class="media-when mono">Apr 24, 2026 · South Korea</p>
+          </li>
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=chhUs7K0kWU" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/chhUs7K0kWU/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">the night before finals at Korea University...</p>
+            <p class="media-when mono">Apr 19, 2026 · Seoul</p>
+          </li>
+        </ul>
+      </li>
+      <li class="place" data-lat="10.36" data-lon="106.36" data-country="Vietnam">
+        <h3 class="place-name">Mỹ Tho, Vietnam</h3>
+        <ul class="place-media">
+          <li>
+            <a class="clip" href="https://www.youtube.com/watch?v=7sBKSTpOy4I" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/7sBKSTpOy4I/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <p class="media-title">Going back to my hometown in Vietnam for a week... 🇻🇳</p>
+            <p class="media-when mono">Jun 13, 2026 · Vietnam</p>
+          </li>
+        </ul>
+      </li>
+      </ol>
+    </section>
+
+    <!-- ============================================================
+         ELSEWHERE
+         Photos and vlogs without a pin, newest first.
+         EDIT ME: the same <li> as inside a place. Photos go in
+         assets/images/places/elsewhere/.
+         ============================================================ -->
+    <section id="elsewhere" class="chapter">
+      <h2 class="chapter-title" data-reveal>Elsewhere</h2>
+      <ul class="place-media">
+        <li>
+          <a class="clip" href="https://www.youtube.com/watch?v=sW0IaUrJNFs" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/sW0IaUrJNFs/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+          <p class="media-title">Meeting my Friends after 2 years | Cabin trip vlog 📸</p>
+          <p class="media-when mono">Jul 31, 2026</p>
+        </li>
+        <li>
+          <a class="clip" href="https://www.youtube.com/watch?v=oVJ9jfe5sHA" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/oVJ9jfe5sHA/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+          <p class="media-title">Strangest 23rd Birthday I've ever experienced...</p>
+          <p class="media-when mono">Jul 23, 2026</p>
+        </li>
+        <li>
+          <img src="assets/images/places/elsewhere/sunset-over-the-sandbar.jpg" alt="Sunset over the sandbar" width="1200" height="675" loading="lazy" />
+          <p class="media-title">Sunset over the sandbar</p>
+          <p class="media-when mono">May 17, 2025</p>
+        </li>
+        <li>
+          <img src="assets/images/places/elsewhere/red-bridge-over-the-rocks.jpg" alt="Red bridge over the rocks" width="800" height="1200" loading="lazy" />
+          <p class="media-title">Red bridge over the rocks</p>
+          <p class="media-when mono">Mar 22, 2025</p>
+        </li>
+        <li>
+          <img src="assets/images/places/elsewhere/fishing-off-the-rocks.jpg" alt="Fishing off the rocks" width="800" height="1200" loading="lazy" />
+          <p class="media-title">Fishing off the rocks</p>
+          <p class="media-when mono">Mar 22, 2025</p>
+        </li>
+        <li>
+          <img src="assets/images/places/elsewhere/windmill-by-the-sea.jpg" alt="Windmill by the sea" width="1200" height="800" loading="lazy" />
+          <p class="media-title">Windmill by the sea</p>
+          <p class="media-when mono">Mar 21, 2025</p>
+        </li>
+        <li>
+          <img src="assets/images/places/elsewhere/lantern-garden-at-night.jpg" alt="Lantern garden at night" width="675" height="1200" loading="lazy" />
+          <p class="media-title">Lantern garden at night</p>
+          <p class="media-when mono">Nov 2, 2024</p>
+        </li>
+        <li>
+          <img src="assets/images/places/elsewhere/wishes-on-the-fence.jpg" alt="Wishes on the fence" width="900" height="1200" loading="lazy" />
+          <p class="media-title">Wishes on the fence</p>
+          <p class="media-when mono">Mar 19, 2023</p>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       CONTACT — the record button takes you to the form on the home page.
+       ============================================================ -->
+  <footer class="contact">
+    <p class="contact-kicker mono">Press record</p>
+    <a class="record-button" href="index.html#contact" aria-label="Start a project: go to the contact form"></a>
+    <h2 class="contact-title" data-reveal>Start a project</h2>
+    <p class="footer-copy">© <span class="year"></span> Hao Bui · directedbyhao.com · Site by <a href="https://github.com/yalongwastaken" target="_blank" rel="noopener noreferrer">Anthony Yalong</a></p>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+
+</body>
+</html>

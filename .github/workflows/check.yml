@@ -20,6 +20,6 @@ jobs:
         with:
           node-version: 22
       - name: HTML validates
-        run: npx --yes html-validate@9.5.4 index.html 404.html
+        run: npx --yes html-validate@9.5.4 index.html on-the-road.html 404.html
       - name: Internal paths resolve
-        run: npx --yes linkinator@6.1.2 ./index.html ./404.html --skip "^https?://(?!localhost)"
+        run: npx --yes linkinator@6.1.2 ./index.html ./on-the-road.html ./404.html --skip "^https?://(?!localhost)"

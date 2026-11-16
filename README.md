@@ -12,11 +12,12 @@ automatically within a minute or two.
 
 | Path | What it is |
 | ---- | ---------- |
-| `index.html` | The home page, built around Hao's camera: the opening (his photos on its screen), Work, Services, About (with the résumé pop-up), Contact. |
+| `index.html` | The home page, built around Hao's camera: the opening (his photos on its screen), Work, Services, On the road (a postcard that opens the On the road page), About (with the résumé pop-up), Contact. |
+| `on-the-road.html` | On the road: every place Hao has filmed, each with its photos and vlogs, then Elsewhere for the ones without a pin. |
 | `404.html` | What GitHub shows for a missing address. |
 | `assets/css/site.css` | All the styling (colors, fonts, layout). |
 | `assets/js/site.js` | The motion: the photos on the camera's screen, the arrival fades, the header, the résumé pop-up, the contact form. |
-| `assets/images/` | One folder per section: `hero/` (the photos on the camera's screen), `camera/` (the camera itself), `work/`, `about/`. A photo that appears in two sections is in both folders. |
+| `assets/images/` | One folder per section: `hero/` (the photos on the camera's screen), `camera/` (the camera itself), `work/`, `about/`, and `places/` (a folder per place on On the road, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
 | `assets/resume/` | `hao-bui.pdf`. Replace the file to update the Résumé pop-up. |
 | `assets/video/` | The Work section's films: H.264 MP4s under about 30 MB each, downloaded only when played. |
 | `robots.txt` | Lets search engines index everything. |
@@ -73,14 +74,38 @@ the file itself is still public at its address, like every file on this site.
 the film in Work that shows it (`#` and the film's `id`). A service with no film
 yet leaves the link out.
 
-**Change the tabs** — The header bar in `index.html` has one link per section;
-each points at the section's `id`.
+**Add a place to On the road** — In `on-the-road.html`, find the `PLACES`
+section and copy one whole `<li class="place"> … </li>` block. The list runs in
+the order the route visits the places, so put the new one where it belongs on
+the trip. Set `data-lat` and `data-lon` (decimal degrees; south and west are
+negative — Boston is `42.36`, `-71.06`) and `data-country`, spelled the same
+way as the other places in that country. A pin can be a city or a whole region;
+each item's date-and-place line names the city.
+
+**Add a photo or vlog to a place** — Inside the place's
+`<ul class="place-media">`, copy one `<li>`. A photo is an `<img>` (keep its
+`width` and `height`), a vlog is the YouTube link around its thumbnail (the ID
+after `watch?v=` appears twice); then the title, the date and place, and an
+optional `<p class="media-line">`. Photos go in `assets/images/places/<city>/`,
+about 1200px on the long side, named for what they show with the city first
+when there is one (`kyoto-temple-terrace.jpg`). Something with no place goes
+in the `ELSEWHERE` list the same way, newest first, its photo in
+`assets/images/places/elsewhere/`.
+
+**Change the tabs** — The header bar in each page has one link per section;
+on the home page each points at the section's `id`, and On the road links back
+to them as `index.html#id`. Change both pages together.
 
 **Change your name, the pitch or the contact headline** — The name is the
 `<h1>` in the opening, with the role line and the pitch under it; the contact
 headline is the `<h2>` in the footer.
 
 **Change the photos on the camera's screen** — See `assets/images/README.md`.
+
+**Change the On the road postcard** — In the `ON THE ROAD` section of
+`index.html`, each `<img class="slide">` is one photo, borrowed from
+`assets/images/places/`; its `data-place` is the place stamped in the corner.
+Copy a line to add one; the photos take turns every five seconds.
 
 **Update the résumé** — Replace `assets/resume/hao-bui.pdf` with the new file, same
 name; its address is `directedbyhao.com/assets/resume/hao-bui.pdf`. The Résumé button in About opens it in a pop-up with a download link.
@@ -101,8 +126,8 @@ the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
 from the short list at the bottom of the first block. Delete the line that
-starts it: `rotateScreenPhotos` (the photos taking turns on the camera's
-screen), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
+starts it: `rotatePhotos` (the photos taking turns on the camera's screen
+and the On the road postcard), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
 players' right-click guard), `revealOnArrival`, `underlineCurrentSection`,
 `dimHeaderOnScroll`.
 
@@ -128,18 +153,21 @@ Working with others? To avoid overwriting each other:
 
 ## Security
 
-The page tells the browser exactly what it may load, in the
-`Content-Security-Policy` line near the top of `index.html`: scripts only from
-this site, styles and fonts from this site and Google Fonts, images from this
-site and YouTube's thumbnail server, network only to Formspree, and the résumé
-PDF as the only embedded document. Anything else is refused. Two consequences:
+Each page tells the browser exactly what it may load, in the
+`Content-Security-Policy` line near its top. `index.html` allows scripts only
+from this site, styles and fonts from this site and Google Fonts, images from
+this site and YouTube's thumbnail server, network only to Formspree, and the
+résumé PDF as the only embedded document. `on-the-road.html` allows the same
+scripts, styles, fonts and images, and nothing else: it has no form, no
+embedded document and no network calls. Anything a page's line leaves out is
+refused. Two consequences:
 
 - **Adding an image, font, or script from a new website** needs that site
   added to the matching part of the policy line (`img-src`, `font-src`,
   `script-src`, …) or the browser will silently not load it. Files inside
   this repo need nothing.
-- **The one-line `<script>` in `<head>` is pinned by its hash.** Editing that
-  line without updating the hash disables it — the page then shows its
+- **The one-line `<script>` in each page's `<head>` is pinned by its hash.**
+  Editing that line without updating the hash disables it — the page then shows its
   no-script layout (everything visible, no motion). Leave it alone.
 
 Photos should be exported without metadata (see `assets/images/README.md`).

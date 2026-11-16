@@ -17,6 +17,7 @@
   --line:       rgba(244, 244, 242, 0.14);
   --record:     #e0392e;
   --select:     #e8572a;   /* the highlighted row of a camera menu */
+  --stamp:      #ff9a2e;   /* the date-stamp orange old cameras burned into photos */
 
   --edge:       max(16px, 3.2vw);   /* the header's side padding */
   --margin:     max(clamp(16px, 6vw, 96px), calc(50vw - 600px));   /* the content column's side margin: 6% of the window, centring 1200px when wider */
@@ -126,6 +127,8 @@ img { display: block; max-width: 100%; }
   backdrop-filter: blur(10px);
 }
 .site-header .brand {
+  flex: none;
+  white-space: nowrap;
   font-size: 0.85rem;
   font-weight: 700;
   font-stretch: 118%;
@@ -133,8 +136,10 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
 }
 .site-header .brand:hover { text-decoration: none; }
-.tabs { display: flex; gap: 24px; }
+.tabs { display: flex; gap: 24px; min-width: 0; margin-left: 24px; }
 .tabs a {
+  flex: none;
+  white-space: nowrap;
   font-size: 0.8rem;
   font-weight: 600;
   font-stretch: 80%;
@@ -389,6 +394,70 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .about-facts dt { letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
 .about-facts dd { margin: 0; }
 .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
+
+/* ---- On the road, on the home page: a postcard from his trips ---- */
+.road-postcard { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.postcard { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #000; }
+.postcard .slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.2s var(--ease);
+}
+.postcard .slide.is-active { opacity: 1; }
+.postcard .stamp {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  color: var(--stamp);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px rgba(255, 140, 30, 0.85), 0 0 18px rgba(255, 120, 20, 0.45);
+}
+.road-open { margin: 28px 0 0; }
+
+/* ============================================================
+   ON THE ROAD — each place with its photos and vlogs
+   ============================================================ */
+.road-intro { padding-top: calc(var(--bar-h) + 96px); }
+.road-intro .chapter-title { font-size: clamp(3rem, 8vw, 7rem); }
+.road-line { margin: 20px 0 0; max-width: 46ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
+.road-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
+.places { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 64px; }
+.place { display: grid; gap: 18px; }
+.place-name { margin: 0; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 700; font-stretch: 112%; }
+.place-media {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 28px 18px;
+}
+.chapter > .place-media { margin-top: 48px; }
+.place-media li { min-width: 0; }
+.place-media img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; background: var(--surface); }
+.clip { position: relative; display: block; }
+.clip::after {
+  content: "▶";
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(11, 12, 16, 0.72);
+  font-size: 0.75rem;
+}
+.media-title { margin: 10px 0 0; font-weight: 600; line-height: 1.35; }
+.media-when { margin: 4px 0 0; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.media-line { margin: 6px 0 0; color: var(--muted); }
 
 /* ============================================================
    CONTACT = FOOTER — the record button
@@ -676,16 +745,21 @@ body.modal-lock { overflow: hidden; }
   .opening { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: calc(var(--bar-h) + 16px); }
   .opening-text { order: 0; }
   .film, .film--tall { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .about { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .about, .road-postcard { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .flip-screen { max-width: 360px; }
 }
 @media (max-width: 600px) {
-  .tabs { gap: 12px; }
-  .tabs a { font-size: 0.68rem; letter-spacing: 0.04em; }
+  /* Five tabs beside the name don't fit a phone: the row scrolls sideways
+     and fades at its right edge to say there is more. */
+  .tabs { gap: 14px; margin-left: 16px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 82%, transparent); }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { font-size: 0.7rem; letter-spacing: 0.06em; line-height: var(--bar-h); }
   .site-header .brand { font-size: 0.75rem; letter-spacing: 0.14em; }
   .chapter { padding-top: 88px; }
   .service { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
   .about-facts > div { grid-template-columns: 1fr; gap: 2px; }
+  .place-media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .media-title { font-size: 0.9rem; }
   .modal { padding: 12px; }
   .modal-box { padding: 34px 22px 26px; }
 }
@@ -695,7 +769,7 @@ body.modal-lock { overflow: hidden; }
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .camera-screen .slide, html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
+  .camera-screen .slide, .postcard .slide, html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
   .screen-rec::before, .record-button::after { animation: none; }

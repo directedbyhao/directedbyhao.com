@@ -20,7 +20,7 @@
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var SCREEN_PHOTO_MS = 5000;   // how long each photo stays on the camera's screen
+  var PHOTO_TURN_MS = 5000;   // how long each photo stays on the camera's screen and the postcard
 
   /* ---------- footer year ---------- */
 
@@ -30,19 +30,28 @@
     });
   }
 
-  /* ---------- the photos on the camera's screen ----------
-     Every SCREEN_PHOTO_MS the next photo takes the screen; the stylesheet
-     owns the cross-fade. One photo means nothing changes. */
+  /* ---------- photos taking turns: the camera's screen, the postcard ----------
+     Every PHOTO_TURN_MS the next .slide in a frame takes over; the
+     stylesheet owns the cross-fade. A frame's .stamp shows the current
+     photo's data-place. One photo means nothing changes. */
 
-  function rotateScreenPhotos() {
-    var photos = document.querySelectorAll('.camera-screen .slide');
-    if (photos.length < 2) return;
+  function rotatePhotosIn(frame) {
+    var photos = frame.querySelectorAll('.slide');
+    var stamp = frame.querySelector('.stamp');
     var activeIndex = 0;
+    function showPlace() { if (stamp) stamp.textContent = photos[activeIndex].dataset.place; }
+    showPlace();
+    if (photos.length < 2) return;
     setInterval(function () {
       photos[activeIndex].classList.remove('is-active');
       activeIndex = (activeIndex + 1) % photos.length;
       photos[activeIndex].classList.add('is-active');
-    }, SCREEN_PHOTO_MS);
+      showPlace();
+    }, PHOTO_TURN_MS);
+  }
+
+  function rotatePhotos() {
+    document.querySelectorAll('.camera-screen, .postcard').forEach(rotatePhotosIn);
   }
 
   /* ---------- full-screen dialog: the résumé ----------
@@ -171,7 +180,7 @@
   /* ---------- start everything ---------- */
 
   fillCopyrightYear();
-  rotateScreenPhotos();
+  rotatePhotos();
   openResumeOnClick();
   deterVideoSaving();
   revealOnArrival();
