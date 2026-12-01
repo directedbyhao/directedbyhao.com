@@ -124,6 +124,9 @@ html.js .curtain {
    ============================================================ */
 .hero-slides,
 .footer-slides { position: absolute; inset: 0; z-index: 0; }
+/* Photos fade into the dark ground where two screens meet, instead of ending on a hard line. */
+.hero-slides   { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); }
+.footer-slides { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 140px); mask-image: linear-gradient(to bottom, transparent, #000 140px); }
 .slide {
   position: absolute;
   inset: 0;
@@ -381,7 +384,11 @@ html:not(.js) .rail-hint { display: none; }
 /* The current picture fills the screen behind a reel or the About
    timeline, blurred and dimmed. Two layers take turns so one fades in as
    the other fades out. */
-.backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.backdrop {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 140px, #000 calc(100% - 140px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 140px, #000 calc(100% - 140px), transparent);
+}
 .backdrop img {
   position: absolute;
   inset: 0;
