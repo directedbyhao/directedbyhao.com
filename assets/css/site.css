@@ -242,6 +242,15 @@ html.js .curtain {
   70%  { box-shadow: 0 0 0 9px rgba(126, 226, 168, 0); }
   100% { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0); }
 }
+/* The home page's own way into the contact form, like the footer's button. */
+.hero-cta {
+  margin-top: 26px;
+  background: #fff; border-color: #fff; color: #000;
+  text-shadow: none;
+  pointer-events: auto;          /* the headline around it ignores the pointer */
+  transition: opacity 0.6s ease 0.45s, transform 0.6s ease 0.45s;
+}
+html.js .hero:not(.is-live) .hero-cta { opacity: 0; transform: translateY(8px); }
 .footer-kicker { margin: 0 0 18px; font-size: clamp(1rem, 1.6vw, 1.3rem); font-weight: 500; }
 
 /* PREVIEW — plain screens (How I work, Behind the scenes): no photo, they
@@ -394,7 +403,7 @@ html.js .headline-text[data-reveal].is-in { letter-spacing: -0.04em; }
 /* The arrows sit clear of the frames, above them. */
 #work .rail-prev { left: -60px; z-index: 3; }
 #work .rail-next { right: -60px; z-index: 3; }
-#work .piece-link img { border-radius: 10px; }
+#work .piece-link img { border-radius: 10px; max-height: calc(var(--piece-h) - 32px); }   /* leaves room for the frame's 16px top and bottom inside the link's capped height */
 html:not(.js) .rail-hint { display: none; }
 .rail-stage { position: relative; margin: auto 0; }   /* centred in the room under the title */
 .rail { display: flex; gap: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
