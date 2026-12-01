@@ -1018,8 +1018,8 @@ if (document.getElementById('contact-modal'))
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
         showError('cf-email', 'That email doesn\u2019t look right.');
       }
-      if (entry.message.length < 10) {
-        showError('cf-message', 'A sentence or two, please.');
+      if (!entry.message) {
+        showError('cf-message', 'Please add a message.');
       }
       var firstBad = box.querySelector('[aria-invalid]');
       if (firstBad) firstBad.focus();
