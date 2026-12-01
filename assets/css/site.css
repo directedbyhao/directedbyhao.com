@@ -127,7 +127,8 @@ html.js .curtain {
 /* Where two screens meet, the lower one's photo reaches 160px up and fades in over the upper one, so the pictures dissolve into each other. */
 .hero-slides { bottom: -320px; }   /* runs on under the Work screen's fade */
 /* Work's backdrop starts at its own top, so its colours never wash over the home photo; the home photo runs on beneath its fade instead. */
-#work .backdrop, #about .backdrop { top: 0; }   /* About's fade starts below the map, not over the continents */
+#work .backdrop, #about .backdrop, #edits .backdrop { top: 0; }
+#process .screen-inner { padding-bottom: 40px; }   /* about a centimetre under the quote before Edits fades in */   /* About's fade starts below the map, not over the continents */
 /* Work gets a little more than a screen, and its films fill more of it. */
 #work { min-height: calc(115vh - var(--bar-h)); min-height: calc(115dvh - var(--bar-h)); }
 #work .piece-video { max-width: 68%; }
@@ -255,7 +256,7 @@ html.js .hero:not(.is-live) .hero-cta { opacity: 0; transform: translateY(8px); 
 
 /* PREVIEW — plain screens (How I work, Behind the scenes): no photo, they
    sit on the dark ground and are only as tall as their content. */
-.screen--plain {
+.screen.screen--plain {
   min-height: 0;
   color: var(--paper);
   --muted: rgba(246, 244, 240, 0.62);
