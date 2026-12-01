@@ -918,11 +918,6 @@ if (document.getElementById('contact-modal'))
     var formError = document.getElementById('cf-error');
     var lastFocused = null;
 
-    // A send holds the modal open so the request cannot be orphaned midway.
-    // The timeout is what guarantees that hold always ends: without it a
-    // stalled network would trap the visitor in a box they cannot dismiss.
-    var SEND_TIMEOUT_MS = 15000;
-    var AUTO_CLOSE_MS = 2500;
     var sending = false;
     var autoClose = null;
 
@@ -1035,26 +1030,6 @@ if (document.getElementById('contact-modal'))
       closeButton.disabled = value;
     }
 
-    function showSuccess() {
-      head.hidden = true;
-      form.hidden = true;
-      success.hidden = false;
-      box.setAttribute('aria-labelledby', 'contact-success-title');
-      // Release the hold before scheduling the close, or closeModal bails.
-      setSending(false);
-      success.querySelector('button').focus();
-      autoClose = setTimeout(closeModal, AUTO_CLOSE_MS);
-    }
-
-    function showFailure() {
-      // Nothing was delivered, so keep the typed message on screen and
-      // point at the email link already sitting below the button.
-      setSending(false);
-      formError.textContent =
-        'That didn\u2019t go through. Please try again, or use the email link below.';
-      submit.focus();
-    }
-
     form.addEventListener('submit', function (event) {
       event.preventDefault();
 
@@ -1066,31 +1041,16 @@ if (document.getElementById('contact-modal'))
       };
       if (!validate(entry)) return;
 
-      entry._subject = entry.topic + ' \u2014 ' + entry.name;
-      entry._gotcha  = form.querySelector('.hp').value;
-
-      setSending(true);
-
-      var abort = new AbortController();
-      var expiry = setTimeout(function () { abort.abort(); }, SEND_TIMEOUT_MS);
-
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify(entry),
-        signal: abort.signal,
-        // Lets the request finish even if the visitor closes the tab first.
-        keepalive: true
-      })
-        .then(function (response) {
-          clearTimeout(expiry);
-          if (!response.ok) throw new Error(response.status);
-          showSuccess();
-        })
-        .catch(function () {
-          clearTimeout(expiry);
-          showFailure();
-        });
+      // A plain form post, not fetch: Formspree refuses fetch while the form
+      // has reCAPTCHA on, but a post goes through its captcha page and sends.
+      var subject = document.createElement('input');
+      subject.type = 'hidden';
+      subject.name = '_subject';
+      subject.value = entry.topic + ' \u2014 ' + entry.name;
+      form.appendChild(subject);
+      form.method = 'POST';
+      form.action = ENDPOINT;
+      form.submit();
     });
   })();
   
