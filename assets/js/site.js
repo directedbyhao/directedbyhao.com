@@ -142,7 +142,10 @@
     var entries = Array.prototype.slice.call(list.querySelectorAll(':scope > li'));
     if (!entries.length) return null;
 
-    var backdrop = makeBackdrop(host);
+    // A second reel in the same screen shares the first one's backdrop.
+    var backdrop = root.hasAttribute('data-no-backdrop') ? { show: function () {}, remove: function () {} } : makeBackdrop(host);
+    // With two reels in a screen, each answers the arrow keys only from inside itself.
+    var keyHost = host.querySelectorAll('.reel').length > 1 ? root : host;
 
     var stage = make('div', 'reel-stage');
     var strip = make('div', 'reel-strip');
@@ -209,7 +212,7 @@
     function destroy() {
       stop();
       window.removeEventListener('resize', place);
-      host.removeEventListener('keydown', onKey);
+      keyHost.removeEventListener('keydown', onKey);
       backdrop.remove();
     }
 
@@ -217,7 +220,7 @@
     next.addEventListener('click', function () { go(index + 1); });
     stage.addEventListener('pointerenter', stop);
     stage.addEventListener('pointerleave', startTimer);
-    host.addEventListener('keydown', onKey);
+    keyHost.addEventListener('keydown', onKey);
     window.addEventListener('resize', place);
     strip.querySelectorAll('img').forEach(function (img) { img.addEventListener('load', place); });
 
@@ -674,27 +677,26 @@
     function showCurrent() {
       var i = Math.min(pieces.length - 1, Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth)));
       var media = pieces[i].querySelector('video, .piece-link img');
-      backdrop.show(media.poster || media.src);
+      // data-backdrop on a piece picks a different picture for behind it than its poster.
+      backdrop.show(pieces[i].dataset.backdrop ? new URL(pieces[i].dataset.backdrop, location.href).href : media.poster || media.src);
     }
     var previous = stage.querySelector('.rail-prev');
     var next = stage.querySelector('.rail-next');
     function stepBy(direction) {
       var pieceStride = pieces.length > 1 ? pieces[1].offsetLeft - pieces[0].offsetLeft : rail.clientWidth;
-      rail.scrollBy({ left: direction * pieceStride, behavior: reducedMotion ? 'auto' : 'smooth' });
-    }
-    function dimEnds() {
-      previous.disabled = rail.scrollLeft <= 1;
-      next.disabled = rail.scrollLeft >= rail.scrollWidth - rail.clientWidth - 1;
+      var end = rail.scrollWidth - rail.clientWidth;
+      var behavior = reducedMotion ? 'auto' : 'smooth';
+      // The rail loops: back from the first film goes to the last, on from the last to the first.
+      if (direction < 0 && rail.scrollLeft <= 1) rail.scrollTo({ left: end, behavior: behavior });
+      else if (direction > 0 && rail.scrollLeft >= end - 1) rail.scrollTo({ left: 0, behavior: behavior });
+      else rail.scrollBy({ left: direction * pieceStride, behavior: behavior });
     }
     previous.addEventListener('click', function () { stepBy(-1); });
     next.addEventListener('click', function () { stepBy(1); });
-    rail.addEventListener('scroll', dimEnds, { passive: true });
     rail.addEventListener('scroll', showCurrent, { passive: true });
-    window.addEventListener('resize', dimEnds);
     rail.querySelectorAll('video').forEach(function (video) {
       video.addEventListener('contextmenu', function (event) { event.preventDefault(); });
     });
-    dimEnds();
     showCurrent();
   }
 
