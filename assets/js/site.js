@@ -679,6 +679,11 @@
     function showCurrent() {
       var i = Math.min(pieces.length - 1, Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth)));
       hint.textContent = 'CH ' + two(i + 1) + ' / ' + two(pieces.length);   // the TV's channel readout
+      // Moving to another film stops the one you left.
+      Array.prototype.forEach.call(pieces, function (piece, k) {
+        var video = k === i ? null : piece.querySelector('video');
+        if (video && !video.paused) video.pause();
+      });
       var media = pieces[i].querySelector('video, .piece-link img');
       // data-backdrop on a piece picks a different picture for behind it than its poster.
       backdrop.show(pieces[i].dataset.backdrop ? new URL(pieces[i].dataset.backdrop, location.href).href : media.poster || media.src);
