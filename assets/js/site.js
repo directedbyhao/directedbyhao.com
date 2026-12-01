@@ -510,7 +510,7 @@
       relayoutTimer = setTimeout(layoutPins, 150);
     });
 
-    hint.textContent = places.length + (places.length === 1 ? ' place' : ' places') + ' · click a pin, or see them all \u2192';
+    hint.textContent = places.length + (places.length === 1 ? ' place' : ' places') + '\nclick a pin, or see them all \u2193';
     atlas.classList.add('is-live');
   }
 
@@ -668,7 +668,13 @@
     if (!stage) return;
     var rail = stage.querySelector('.rail');
     var pieces = rail.children;
-    document.querySelector('.rail-hint').textContent = pieces.length + (pieces.length === 1 ? ' film' : ' films') + ' \u00b7 swipe sideways';
+    document.querySelector('.rail-hint').textContent = pieces.length + (pieces.length === 1 ? ' film' : ' films');
+    // The current film's poster, blurred, behind the section, like Films and Travel.
+    var backdrop = makeBackdrop(stage.closest('.screen'));
+    function showCurrent() {
+      var i = Math.min(pieces.length - 1, Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth)));
+      backdrop.show(pieces[i].querySelector('video').poster);
+    }
     var previous = stage.querySelector('.rail-prev');
     var next = stage.querySelector('.rail-next');
     function stepBy(direction) {
@@ -682,11 +688,13 @@
     previous.addEventListener('click', function () { stepBy(-1); });
     next.addEventListener('click', function () { stepBy(1); });
     rail.addEventListener('scroll', dimEnds, { passive: true });
+    rail.addEventListener('scroll', showCurrent, { passive: true });
     window.addEventListener('resize', dimEnds);
     rail.querySelectorAll('video').forEach(function (video) {
       video.addEventListener('contextmenu', function (event) { event.preventDefault(); });
     });
     dimEnds();
+    showCurrent();
   }
 
   /* ---------- arrivals: blocks lift in, titles settle in ---------- */

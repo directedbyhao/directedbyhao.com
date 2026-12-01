@@ -32,7 +32,7 @@ html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--ink);
   color: var(--ink);
   font-family: var(--font);
   font-size: 16px;
@@ -124,9 +124,11 @@ html.js .curtain {
    ============================================================ */
 .hero-slides,
 .footer-slides { position: absolute; inset: 0; z-index: 0; }
-/* Photos fade into the dark ground where two screens meet, instead of ending on a hard line. */
-.hero-slides   { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 140px), transparent); }
-.footer-slides { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 140px); mask-image: linear-gradient(to bottom, transparent, #000 140px); }
+/* Where two screens meet, the lower one's photo reaches 160px up and fades in over the upper one, so the pictures dissolve into each other. */
+.hero-slides { bottom: -320px; }   /* runs on under the Work screen's fade */
+/* Work's backdrop starts at its own top, so its colours never wash over the home photo; the home photo runs on beneath its fade instead. */
+#work .backdrop { top: 0; }
+.footer-slides { top: -160px; -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55) 160px, #000 320px); mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55) 160px, #000 320px); }
 .slide {
   position: absolute;
   inset: 0;
@@ -148,7 +150,7 @@ html.js .curtain {
 .hero,
 .footer {
   position: relative;
-  overflow: hidden;
+  overflow-x: clip;             /* the slides move sideways; up is left open for the photo's fade */
   min-height: calc(100vh - var(--bar-h));
   height: calc(100dvh - var(--bar-h));
   scroll-margin-top: var(--bar-h);
@@ -202,18 +204,22 @@ html.js .curtain {
 .hero-socials, .hero-role,
 .to-top, .footer-copy { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5); }
 
+/* Under the slogan, centred: each is the logo and the handle. */
 .hero-socials {
-  position: absolute;
-  left: var(--gutter);
-  bottom: 28px;
-  z-index: 2;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 32px;
+  margin: 26px 0 0;
   padding: 0;
   list-style: none;
-  font-size: 0.92rem;
+  font-size: 1rem;
   font-weight: 500;
+  pointer-events: auto;          /* the headline around it ignores the pointer */
 }
-.hero-socials li + li { margin-top: 8px; }
+.hero-socials a { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
+.hero-socials a:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.social-icon { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45)); }
 .hero-role {
   position: absolute;
   right: var(--gutter);
@@ -249,8 +255,9 @@ html.js .hero:not(.is-live) .headline-sub { opacity: 0; transform: translateY(8p
   min-height: calc(100dvh - var(--bar-h));
   scroll-margin-top: var(--bar-h);
   /* clip, not hidden: hidden would make the section the scroll container
-     for the sticky label below and un-stick it */
-  overflow: clip;
+     for the sticky label below and un-stick it. Only sideways, so the
+     backdrop can reach up into the screen above. */
+  overflow-x: clip;
 }
 .screen-inner {
   position: relative;
@@ -270,9 +277,10 @@ html.js .hero:not(.is-live) .headline-sub { opacity: 0; transform: translateY(8p
   --surface: #1c1b16;
 }
 /* A band screen has a photo behind it (the reel's backdrop), so its type
-   is white with a shadow. */
+   is white with a shadow. Its ground is the backdrop's, so the screen above
+   shows through where the two cross-fade. */
 .screen--band {
-  background: var(--ink);
+  background: transparent;
   color: #fff;
   --muted: rgba(255, 255, 255, 0.72);
   --line: rgba(255, 255, 255, 0.2);
@@ -301,6 +309,18 @@ html.js [data-reveal] {
   transition: opacity 0.8s ease, transform 0.8s ease, letter-spacing 1s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 html.js [data-reveal].is-in { opacity: 1; transform: none; }
+.screen-title::after {
+  content: "";
+  display: block;
+  width: calc(50vw - var(--margin));   /* ends at the middle of the page */
+  height: 2px;
+  margin-top: 10px;
+  background: #fff;
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+  transform-origin: left;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.js .screen-title[data-reveal]:not(.is-in)::after { transform: scaleX(0); }
 html.js .screen-title[data-reveal],
 html.js .headline-text[data-reveal] { transform: none; letter-spacing: 0.08em; }
 html.js .screen-title[data-reveal].is-in { letter-spacing: -0.04em; }
@@ -325,11 +345,11 @@ html:not(.js) .rail-hint { display: none; }
 .piece-video { display: block; width: auto; height: auto; max-height: var(--piece-h); max-width: 62%; border-radius: 3px; background: #000; }
 .piece--tall .piece-video { max-width: 40%; }
 .piece-text { flex: 1 1 260px; min-width: 0; padding-right: 32px; }
-.piece-title { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 1.05rem; }
-.piece-mark { height: 20px; width: auto; padding: 3px 5px; border-radius: 4px; background: #fff; }
-.piece-meta { margin: 0; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.piece-credits { margin: 6px 0 0; font-size: 0.9rem; color: var(--muted); }
-.piece-note { margin: 10px 0 0; max-width: 56ch; font-size: 0.95rem; line-height: 1.5; }
+.piece-title { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.35rem; }
+.piece-mark { height: 48px; width: auto; padding: 3px 5px; border-radius: 4px; background: #fff; }
+.piece-meta { margin: 0; font-size: 0.84rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.piece-credits { margin: 8px 0 0; font-size: 1.02rem; color: var(--muted); }
+.piece-note { margin: 12px 0 0; max-width: 56ch; font-size: 1.08rem; line-height: 1.5; }
 .rail-prev { left: -18px; }
 .rail-next { right: -18px; }
 .reel-arrow:disabled { opacity: 0.3; cursor: default; }
@@ -385,9 +405,9 @@ html:not(.js) .rail-hint { display: none; }
    timeline, blurred and dimmed. Two layers take turns so one fades in as
    the other fades out. */
 .backdrop {
-  position: absolute; inset: 0; z-index: 0; overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 140px, #000 calc(100% - 140px), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 140px, #000 calc(100% - 140px), transparent);
+  position: absolute; inset: -160px 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--ink);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55) 160px, #000 320px);
+  mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55) 160px, #000 320px);
 }
 .backdrop img {
   position: absolute;
@@ -401,6 +421,8 @@ html:not(.js) .rail-hint { display: none; }
   transition: opacity 0.6s ease;
 }
 .backdrop img.is-in { opacity: 1; }
+/* About: the timeline photo shows through more clearly than the reels'. */
+#about .backdrop img { filter: blur(3px) brightness(0.5); transform: scale(1.02); }
 
 /* The strip is as wide as its items and starts at the stage's centre;
    site.js moves it left so the current item sits under that centre.
@@ -491,6 +513,8 @@ html:not(.js) .rail-hint { display: none; }
    map sits at the bottom so they never cover it. A clicked pin opens the
    viewer. */
 .screen--map { justify-content: center; }
+.screen--map { background: transparent; }
+.screen--map::before { content: ""; position: absolute; left: 0; right: 0; top: -160px; height: 320px; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(20, 19, 15, 0.55) 50%, var(--ink)); }
 .screen--map .atlas {
   position: relative;
   flex: 1;
@@ -542,13 +566,13 @@ html:not(.js) .rail-hint { display: none; }
 .lede { font-size: 1.05rem; margin: 0 0 22px; }
 
 /* The head's second line: the hint and the view toggle. */
-.atlas-line { display: flex; align-items: center; gap: 18px; margin-top: 12px; }
-.atlas-hint { margin: 0; font-size: 0.78rem; color: var(--accent); }
+.atlas-line { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 12px; }
+.atlas-hint { margin: 0; white-space: pre-line; font-size: 0.78rem; color: var(--accent); }
 .atlas-toggle { padding: 8px 14px; font-size: 0.82rem; }
 .atlas-toggle[aria-pressed="true"] { background: #fff; border-color: #fff; color: #000; text-shadow: none; }
 html:not(.js) .atlas-line { display: none; }
 /* The map scrolls sideways when its canvas is wider than it (phones). */
-.atlas-map { position: relative; background: var(--ink); overflow-x: auto; scrollbar-width: none; }
+.atlas-map { position: relative; overflow-x: auto; scrollbar-width: none; }
 .atlas-map::-webkit-scrollbar { display: none; }
 /* Sized by the height left under the title block (240px) so the map
    always starts the same distance below it, whatever the screen; the 2.29
@@ -557,6 +581,14 @@ html:not(.js) .atlas-line { display: none; }
   position: relative;
   width: min(100%, calc((100dvh - var(--bar-h) - 240px) * 2.29));
   margin: 0 auto;
+}
+@media (min-width: 769px) {
+  .screen--map .atlas { flex-direction: column; flex-wrap: nowrap; align-items: stretch; height: calc(100dvh - var(--bar-h)); }
+  .atlas-head { position: static; order: -1; padding: 48px var(--margin) 20px; }
+  .screen--map .atlas-map { flex: 1 1 0; min-height: 0; container-type: size; }
+  .atlas:not(.is-grid) .atlas-map { display: flex; align-items: center; }
+  .atlas-canvas { width: min(100%, 100cqh * 2.29); }   /* 2.29 = the image's width over its height */
+  .atlas-grid { flex: 1 1 0; min-height: 0; max-height: none; }
 }
 .atlas-world { width: 100%; height: auto; display: block; }
 .atlas-pins { position: absolute; inset: 0; }
@@ -589,13 +621,13 @@ html:not(.js) .atlas-line { display: none; }
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px rgba(138, 180, 248, 0.28);   /* the outer halo says the dot is live */
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px rgba(255, 255, 255, 0.3);   /* the outer halo says the dot is live */
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .pin:hover .pin-dot,
 .pin:focus-visible .pin-dot,
-.pin.is-active .pin-dot { transform: scale(1.3); box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px var(--accent); }
+.pin.is-active .pin-dot { transform: scale(1.3); box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px #fff; }
 .pin:focus-visible { outline: none; }
 /* The label is display only; site.js picks the side (data-side) that
    does not cover another pin or label. */
@@ -606,7 +638,7 @@ html:not(.js) .atlas-line { display: none; }
   font-size: 0.78rem;
   font-weight: 500;
   color: rgba(246, 244, 240, 0.85);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.8);   /* legible over the pastel land */
 }
 .pin:hover .pin-name, .pin.is-active .pin-name { color: #fff; }
 /* A label with no clear side on a crowded map waits for its pin to be
@@ -822,6 +854,7 @@ html.js .about.is-in .timeline-cut.is-current { opacity: 1; transition-delay: 0s
   justify-content: center;
   text-align: center;
   scroll-margin-top: var(--bar-h);
+  background: transparent;      /* About's photo shows through where the footer's fades in */
 }
 .headline--footer { position: relative; top: auto; transform: none; width: 100%; }
 .footer .btn-solid {
@@ -1165,5 +1198,6 @@ body.modal-lock { overflow: hidden; }
 }
 
 /* ---- 404.html: one centred block on the site's ground. ---- */
+.not-found { background: var(--paper); }
 .not-found main { min-height: 100vh; display: grid; place-content: center; text-align: center; padding: 0 var(--gutter); }
 .not-found h1 { margin: 8px 0 28px; font-family: var(--display); font-weight: 600; font-size: clamp(2rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; }
