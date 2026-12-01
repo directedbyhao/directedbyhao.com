@@ -127,14 +127,16 @@ html.js .curtain {
 /* Where two screens meet, the lower one's photo reaches 160px up and fades in over the upper one, so the pictures dissolve into each other. */
 .hero-slides { bottom: -320px; }   /* runs on under the Work screen's fade */
 /* Work's backdrop starts at its own top, so its colours never wash over the home photo; the home photo runs on beneath its fade instead. */
-#work .backdrop { top: 0; }
+#work .backdrop, #about .backdrop { top: 0; }   /* About's fade starts below the map, not over the continents */
 /* Work gets a little more than a screen, and its films fill more of it. */
 #work { min-height: calc(115vh - var(--bar-h)); min-height: calc(115dvh - var(--bar-h)); }
 #work .piece-video { max-width: 68%; }
 /* Work's backdrop is the boldest on the page: barely blurred, bright and saturated. */
 #work .backdrop img { filter: blur(5px) brightness(0.38) saturate(1.4); transform: scale(1.03); }
 #work .piece--tall .piece-video { max-width: 44%; }
-.footer-slides { top: -160px; -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55) 160px, #000 320px); mask-image: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55) 160px, #000 320px); }
+/* About into Contact is a short blend, so the About photo barely reaches the Get in touch photo. */
+.footer-slides { top: -20px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 40px); mask-image: linear-gradient(to bottom, transparent, #000 40px); }
+#about .backdrop { bottom: -20px; }
 .slide {
   position: absolute;
   inset: 0;
@@ -226,9 +228,10 @@ html.js .curtain {
 .hero-socials a { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
 .hero-socials a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .social-icon { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45)); }
-/* Under the socials, centred, small. */
+/* Under the socials, centred, small and a quarter see-through. */
 .hero-role {
   margin: 18px 0 0;
+  opacity: 0.75;
   font-family: var(--display);
   font-weight: 600;
   font-size: clamp(1rem, 1.4vw, 1.2rem);
@@ -544,7 +547,7 @@ html:not(.js) .rail-hint { display: none; }
   display: flex;
   flex-wrap: wrap;             /* the no-script places list goes under the map */
   align-items: flex-end;
-  padding-bottom: 16px;
+  padding-bottom: 40px;          /* about a centimetre of open water under the lowest continent */
   min-height: calc(100vh - var(--bar-h));
   min-height: calc(100dvh - var(--bar-h));
 }
