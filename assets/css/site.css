@@ -227,7 +227,7 @@ html.js .curtain {
 .hero-socials a { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
 .hero-socials a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .social-icon { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45)); }
-/* PREVIEW — the booking status above the name, with a slow pulse. */
+/* the booking status above the name, with a slow pulse. */
 .status-pill {
   display: inline-flex; align-items: center; gap: 9px;
   margin: 0 0 26px; padding: 7px 14px;
@@ -252,7 +252,7 @@ html.js .curtain {
 html.js .hero:not(.is-live) .hero-cta { opacity: 0; transform: translateY(8px); }
 .footer-kicker { margin: 0 0 18px; font-size: clamp(1rem, 1.6vw, 1.3rem); font-weight: 500; }
 
-/* PREVIEW — plain screens (How I work, Behind the scenes): no photo, they
+/* plain screens (How I work, Behind the scenes): no photo, they
    sit on the dark ground and are only as tall as their content. */
 .screen.screen--plain {
   min-height: 0;
@@ -391,7 +391,7 @@ html.js .headline-text[data-reveal].is-in { letter-spacing: -0.04em; }
    Each piece is one rail width and snaps into place; the arrows step a
    piece at a time for a mouse; the scrollbar stays hidden. ---- */
 .rail-hint { margin: 0 0 18px; font-size: 0.78rem; color: var(--accent); }
-/* PREVIEW — Work as a TV: each film sits in a bezel, the hint reads as a channel. */
+/* Work as a TV: each film sits in a bezel, the hint reads as a channel. */
 #work .rail-hint { font-size: 0.95rem; letter-spacing: 0.12em; }
 #work .piece-video {
   padding: 16px;
