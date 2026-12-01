@@ -524,11 +524,18 @@
     var map = screen && screen.querySelector('.atlas-map');
     if (!map || reducedMotion || window.matchMedia('(hover: none)').matches) return;
     var DRIFT_PX = 14;
+    var last = null;
     screen.addEventListener('pointermove', function (event) {
-      var box = screen.getBoundingClientRect();
-      var dx = (event.clientX - box.left) / box.width - 0.5;
-      var dy = (event.clientY - box.top) / box.height - 0.5;
-      map.style.transform = 'translate3d(' + (dx * DRIFT_PX).toFixed(1) + 'px,' + (dy * DRIFT_PX).toFixed(1) + 'px,0)';
+      var pending = last;
+      last = event;
+      if (pending) return;   // a frame is already queued; it will use the latest position
+      requestAnimationFrame(function () {
+        var box = screen.getBoundingClientRect();
+        var dx = (last.clientX - box.left) / box.width - 0.5;
+        var dy = (last.clientY - box.top) / box.height - 0.5;
+        last = null;
+        map.style.transform = 'translate3d(' + (dx * DRIFT_PX).toFixed(1) + 'px,' + (dy * DRIFT_PX).toFixed(1) + 'px,0)';
+      });
     });
     screen.addEventListener('pointerleave', function () { map.style.transform = ''; });
   }
@@ -656,7 +663,13 @@
       var progress = (window.innerHeight - box.top) / (window.innerHeight + box.height);
       figure.style.transform = 'translateY(' + ((0.5 - progress) * 2 * DRIFT_PX).toFixed(1) + 'px)';
     }
-    window.addEventListener('scroll', place, { passive: true });
+    var queued = false;
+    function onScroll() {   // at most once per frame
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; place(); });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', place);
     place();
   }
@@ -701,7 +714,12 @@
     }
     previous.addEventListener('click', function () { stepBy(-1); });
     next.addEventListener('click', function () { stepBy(1); });
-    rail.addEventListener('scroll', showCurrent, { passive: true });
+    var railQueued = false;
+    rail.addEventListener('scroll', function () {   // at most once per frame
+      if (railQueued) return;
+      railQueued = true;
+      requestAnimationFrame(function () { railQueued = false; showCurrent(); });
+    }, { passive: true });
     rail.querySelectorAll('video').forEach(function (video) {
       video.addEventListener('contextmenu', function (event) { event.preventDefault(); });
     });

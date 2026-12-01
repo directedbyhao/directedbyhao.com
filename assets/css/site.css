@@ -100,9 +100,7 @@ html.js .curtain {
   transition: background 0.3s ease;
 }
 .site-header.is-scrolled {
-  background: rgba(20, 19, 15, 0.72);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgba(20, 19, 15, 0.9);   /* nearly solid: a live blur under the bar re-blurs the page on every scrolled frame */
 }
 .site-header .brand { font-size: 0.9rem; font-weight: 500; }
 .tabs { display: flex; align-items: center; font-size: 0.9rem; font-weight: 500; }
@@ -505,19 +503,25 @@ html:not(.js) .rail-hint { display: none; }
 }
 .backdrop img {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  /* Blurred at a quarter of the size and scaled up: the same look for a
+     sixteenth of the pixels, which is what keeps scrolling smooth. */
+  left: 50%;
+  top: 50%;
+  width: 25%;
+  height: 25%;
   object-fit: cover;
-  filter: blur(28px) brightness(0.4);
-  transform: scale(1.12);      /* keeps the blur's soft edge outside the section */
+  filter: blur(7px) brightness(0.4);
+  transform: translate(-50%, -50%) scale(4.48);   /* 4x back to full size, x1.12 keeps the blur's soft edge outside the section */
   opacity: 0;
   transition: opacity 0.6s ease;
+  will-change: opacity;        /* the cross-fade runs on the GPU without redrawing the blur */
 }
 .backdrop img.is-in { opacity: 1; }
 /* Each photo layer is drawn once on its own compositor layer, so fast scrolling never shows a half-painted edge where screens meet. */
-.backdrop, .hero-slides, .footer-slides, .screen--map::before, .screen--plain::before { will-change: transform; transform: translateZ(0); }
+.backdrop { will-change: transform; transform: translateZ(0); }
 /* About: the timeline photo shows through more clearly than the reels'. */
+/* Work and About show their photo nearly sharp, so they stay full size. */
+#work .backdrop img, #about .backdrop img { left: 0; top: 0; width: 100%; height: 100%; }
 #about .backdrop img { filter: blur(3px) brightness(0.5); transform: scale(1.02); }
 
 /* The strip is as wide as its items and starts at the stage's centre;
