@@ -388,9 +388,12 @@ html.js .headline-text[data-reveal].is-in { letter-spacing: -0.04em; }
 #work .piece-video {
   padding: 16px;
   border-radius: 22px;
-  background: #000;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
+  background: linear-gradient(160deg, #3b352b, #17150f 65%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);   /* no outer shadow: the rail scrolls sideways, so it clips anything outside a film and cut the shadow off square */
 }
+/* The arrows sit clear of the frames, above them. */
+#work .rail-prev { left: -60px; z-index: 3; }
+#work .rail-next { right: -60px; z-index: 3; }
 #work .piece-link img { border-radius: 10px; }
 html:not(.js) .rail-hint { display: none; }
 .rail-stage { position: relative; margin: auto 0; }   /* centred in the room under the title */
