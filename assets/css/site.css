@@ -228,6 +228,54 @@ html.js .curtain {
 .hero-socials a { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; }
 .hero-socials a:hover span { text-decoration: underline; text-underline-offset: 4px; }
 .social-icon { width: 22px; height: 22px; flex: none; filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.45)); }
+/* PREVIEW — the booking status above the name, with a slow pulse. */
+.status-pill {
+  display: inline-flex; align-items: center; gap: 9px;
+  margin: 0 0 26px; padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px;
+  background: rgba(20, 19, 15, 0.35);
+  font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; text-shadow: none;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8; animation: status-pulse 2.2s ease-out infinite; }
+@keyframes status-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0.6); }
+  70%  { box-shadow: 0 0 0 9px rgba(126, 226, 168, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0); }
+}
+.footer-kicker { margin: 0 0 18px; font-size: clamp(1rem, 1.6vw, 1.3rem); font-weight: 500; }
+
+/* PREVIEW — plain screens (How I work, Behind the scenes): no photo, they
+   sit on the dark ground and are only as tall as their content. */
+.screen--plain {
+  min-height: 0;
+  color: var(--paper);
+  --muted: rgba(246, 244, 240, 0.62);
+  --line: rgba(246, 244, 240, 0.16);
+}
+.screen--plain .screen-inner { padding-bottom: 110px; }
+.steps { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px; }
+.steps li { padding-top: 16px; border-top: 1px solid var(--line); }
+.step-n { font-size: 0.8rem; color: var(--accent); letter-spacing: 0.1em; }
+.step-title { margin: 10px 0 8px; font-family: var(--display); font-weight: 600; font-size: 1.35rem; line-height: 1.15; }
+.step-text { margin: 0; font-size: 0.95rem; line-height: 1.5; color: var(--muted); }
+.proof { display: grid; grid-template-columns: auto 1fr; gap: 18px 48px; align-items: baseline; margin-top: 72px; }
+.proof-label { margin: 0; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.clients { display: flex; flex-wrap: wrap; gap: 10px 40px; margin: 0; padding: 0; list-style: none; font-family: var(--display); font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 2rem); opacity: 0.85; }
+.quote { grid-column: 2; margin: 18px 0 0; }
+.quote p { margin: 0; font-family: var(--display); font-style: italic; font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
+.quote cite { display: block; margin-top: 8px; font-style: normal; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
+.journal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
+.entry img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+.entry-date { margin: 14px 0 4px; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+.entry-title { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 1.3rem; }
+.entry-text { margin: 0; font-size: 0.95rem; color: var(--muted); }
+@media (max-width: 900px) {
+  .steps { grid-template-columns: 1fr 1fr; }
+  .journal { grid-template-columns: 1fr; }
+  .proof { grid-template-columns: 1fr; }
+  .quote { grid-column: 1; }
+}
+
 /* Under the socials, centred, small and a quarter see-through. */
 .hero-role {
   margin: 18px 0 0;
@@ -335,6 +383,15 @@ html.js .headline-text[data-reveal].is-in { letter-spacing: -0.04em; }
    Each piece is one rail width and snaps into place; the arrows step a
    piece at a time for a mouse; the scrollbar stays hidden. ---- */
 .rail-hint { margin: 0 0 18px; font-size: 0.78rem; color: var(--accent); }
+/* PREVIEW — Work as a TV: each film sits in a bezel, the hint reads as a channel. */
+#work .rail-hint { font-size: 0.95rem; letter-spacing: 0.12em; }
+#work .piece-video {
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #3b352b, #17150f 65%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 1px #000, 0 30px 70px rgba(0, 0, 0, 0.6);
+}
+#work .piece-link img { border-radius: 10px; }
 html:not(.js) .rail-hint { display: none; }
 .rail-stage { position: relative; margin: auto 0; }   /* centred in the room under the title */
 .rail { display: flex; gap: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -446,7 +503,7 @@ html:not(.js) .rail-hint { display: none; }
 }
 .backdrop img.is-in { opacity: 1; }
 /* Each photo layer is drawn once on its own compositor layer, so fast scrolling never shows a half-painted edge where screens meet. */
-.backdrop, .hero-slides, .footer-slides, .screen--map::before { will-change: transform; transform: translateZ(0); }
+.backdrop, .hero-slides, .footer-slides, .screen--map::before, .screen--plain::before { will-change: transform; transform: translateZ(0); }
 /* About: the timeline photo shows through more clearly than the reels'. */
 #about .backdrop img { filter: blur(3px) brightness(0.5); transform: scale(1.02); }
 
@@ -539,8 +596,8 @@ html:not(.js) .rail-hint { display: none; }
    map sits at the bottom so they never cover it. A clicked pin opens the
    viewer. */
 .screen--map { justify-content: center; }
-.screen--map { background: transparent; }
-.screen--map::before { content: ""; position: absolute; left: 0; right: 0; top: -160px; height: 320px; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(20, 19, 15, 0.55) 50%, var(--ink)); }
+.screen--map, .screen--plain { background: transparent; }
+.screen--map::before, .screen--plain::before { content: ""; position: absolute; left: 0; right: 0; top: -160px; height: 320px; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, transparent, rgba(20, 19, 15, 0.55) 50%, var(--ink)); }
 .screen--map .atlas {
   position: relative;
   flex: 1;

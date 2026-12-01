@@ -674,8 +674,11 @@
     document.querySelector('.rail-hint').textContent = pieces.length + (pieces.length === 1 ? ' film' : ' films');
     // The current film's poster, blurred, behind the section, like Films and Travel.
     var backdrop = makeBackdrop(stage.closest('.screen'));
+    var hint = document.querySelector('.rail-hint');
+    function two(n) { return (n < 10 ? '0' : '') + n; }
     function showCurrent() {
       var i = Math.min(pieces.length - 1, Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth)));
+      hint.textContent = 'CH ' + two(i + 1) + ' / ' + two(pieces.length);   // the TV's channel readout
       var media = pieces[i].querySelector('video, .piece-link img');
       // data-backdrop on a piece picks a different picture for behind it than its poster.
       backdrop.show(pieces[i].dataset.backdrop ? new URL(pieces[i].dataset.backdrop, location.href).href : media.poster || media.src);
