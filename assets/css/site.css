@@ -264,7 +264,7 @@ html.js .curtain {
 .quote { grid-column: 2; margin: 18px 0 0; }
 .quote p { margin: 0; font-family: var(--display); font-style: italic; font-size: clamp(1.2rem, 1.8vw, 1.5rem); }
 .quote cite { display: block; margin-top: 8px; font-style: normal; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; }
-.journal { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
+.journal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
 .entry img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
 .entry-date { margin: 14px 0 4px; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
 .entry-title { margin: 0 0 6px; font-family: var(--display); font-weight: 600; font-size: 1.3rem; }
@@ -388,8 +388,8 @@ html.js .headline-text[data-reveal].is-in { letter-spacing: -0.04em; }
 #work .piece-video {
   padding: 16px;
   border-radius: 22px;
-  background: linear-gradient(160deg, #3b352b, #17150f 65%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 0 1px #000, 0 30px 70px rgba(0, 0, 0, 0.6);
+  background: #000;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6);
 }
 #work .piece-link img { border-radius: 10px; }
 html:not(.js) .rail-hint { display: none; }
