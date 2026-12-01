@@ -673,7 +673,8 @@
     var backdrop = makeBackdrop(stage.closest('.screen'));
     function showCurrent() {
       var i = Math.min(pieces.length - 1, Math.round(rail.scrollLeft / Math.max(1, rail.clientWidth)));
-      backdrop.show(pieces[i].querySelector('video').poster);
+      var media = pieces[i].querySelector('video, .piece-link img');
+      backdrop.show(media.poster || media.src);
     }
     var previous = stage.querySelector('.rail-prev');
     var next = stage.querySelector('.rail-next');

@@ -344,6 +344,20 @@ html:not(.js) .rail-hint { display: none; }
 }
 .piece-video { display: block; width: auto; height: auto; max-height: var(--piece-h); max-width: 62%; border-radius: 3px; background: #000; }
 .piece--tall .piece-video { max-width: 40%; }
+/* A piece that lives on Instagram: its poster links out, with a play badge. */
+.piece-link { position: relative; flex: none; overflow: hidden; }
+.piece-link img { display: block; width: auto; max-width: 100%; height: auto; max-height: var(--piece-h); }
+.piece-link::after {
+  content: "";
+  position: absolute; left: 50%; top: 50%;
+  width: 64px; height: 64px; margin: -32px 0 0 -32px;
+  border-radius: 50%;
+  background: rgba(246, 244, 240, 0.92) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l9 6-9 6z' fill='%2314130f'/></svg>") center / 30px no-repeat;
+  transition: transform 0.15s ease;
+}
+.piece-link:hover::after, .piece-link:focus-visible::after { transform: scale(1.08); }
+.piece-out { margin: 14px 0 0; font-size: 0.95rem; }
+.piece-out a { color: #fff; text-underline-offset: 4px; }
 .piece-text { flex: 1 1 260px; min-width: 0; padding-right: 32px; }
 .piece-title { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 1.35rem; }
 .piece-mark { height: 48px; width: auto; padding: 3px 5px; border-radius: 4px; background: #fff; }
