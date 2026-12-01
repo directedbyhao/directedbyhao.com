@@ -12,7 +12,7 @@ automatically within a minute or two.
 
 | Path | What it is |
 | ---- | ---------- |
-| `index.html` | The whole site: landing, Films, Travel, Places (the map), About (with the résumé pop-up), Contact. |
+| `index.html` | The whole site: landing, Work, Edits, Travel, Places (the map), About (with the résumé pop-up), Contact. |
 | `404.html` | What GitHub shows for a missing address. |
 | `assets/css/site.css` | All the styling (colors, fonts, layout). |
 | `assets/js/site.js` | The motion: load-in, photo slides, the cycling frames, the map, the timeline, the header, the contact form. |
@@ -69,7 +69,7 @@ date line, the credits, and a short note if there is one. The players hide the
 browser's download button and ignore right-click, which deters casual saving;
 the file itself is still public at its address, like every file on this site.
 
-**Add a vlog to Films** — In `index.html`, find the `FILMS` section and copy one
+**Add a vlog to Edits** — In `index.html`, find the `EDITS` section and, in the YouTube row, copy one
 whole `<li>` inside `<ul class="reel-items">`. Change the YouTube ID (the part
 after `watch?v=`; it appears twice), then the lines under it: the title, the
 date and place, and an optional `<p class="reel-line">`. They show under the
@@ -92,7 +92,7 @@ in its own folder, and a duplicate is cheaper than a wrong path.
 **Add a place to the map** — In the `PLACES` section, copy one whole
 `<li class="place"> … </li>` block. Set `data-lat` and `data-lon` (decimal
 degrees; south and west are negative — Boston is `42.36`, `-71.06`), the name,
-and the photos or clips inside it — each is an `<li>` like the ones in Films
+and the photos or clips inside it — each is an `<li>` like the ones in Edits
 and Travel, with the same text lines. A pin can be a city or a whole region
 (the map is the whole world, so cities an hour apart share a dot); each
 item's date-and-place line names the city. Photos go in
@@ -142,7 +142,7 @@ listed once, in `assets/js/site.js` (`FLICKER_FACES`).
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
 from the short list at the bottom of the first block. Delete the line that
 starts it: `revealHero` (curtain and the name's flicker), `slidePhotos`,
-`buildReels` (the Films and Travel frames), `buildAtlas` (the map),
+`buildReels` (the Edits and Travel frames), `buildAtlas` (the map),
 `buildTimeline` (the About timeline), `buildWorkRail` (the Work arrows and the
 players' download guard; the rail still swipes without it), `openResumeOnClick` (the résumé
 pop-up), `driftMapWithPointer`, `driftAboutOnScroll` (Hao sitting behind the

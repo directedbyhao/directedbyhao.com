@@ -376,7 +376,7 @@ html:not(.js) .rail-hint { display: none; }
   .rail-prev, .rail-next { display: none; }
 }
 
-/* ---- Films and Travel: the reel ----
+/* ---- Edits and Travel: the reel ----
    .reel-items is the data: one <li> per item holding an <a class="clip">
    or an <img>, then its .reel-title, .reel-when and optional .reel-line.
    site.js builds the strip, caption and backdrop in front of the list and
@@ -388,10 +388,10 @@ html:not(.js) .rail-hint { display: none; }
   justify-content: center;
 }
 .reel.is-live .reel-items { display: none; }
-/* Films holds two rows, Instagram over YouTube, each with a small label. */
-#films { --reel-h: clamp(190px, calc(50vh - 250px), 340px); }
-#films .reel + .reel { margin-top: 28px; }
-#films .reel-caption { margin-top: 12px; min-height: 0; }
+/* Edits holds two rows, Instagram over YouTube, each with a small label. */
+#edits { --reel-h: clamp(190px, calc(50vh - 250px), 340px); }
+#edits .reel + .reel { margin-top: 28px; }
+#edits .reel-caption { margin-top: 12px; min-height: 0; }
 .reel-label { margin: 0 0 12px; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
 .reel-items {
   list-style: none;
@@ -915,7 +915,7 @@ html.js .about.is-in .timeline-cut.is-current { opacity: 1; transition-delay: 0s
 
 /* ============================================================
    PLACE VIEWER — the whole screen, with a clicked pin's photos and clips
-   in the same reel as Films and Travel
+   in the same reel as Edits and Travel
    ============================================================ */
 .viewer[hidden] { display: none; }
 .viewer {
