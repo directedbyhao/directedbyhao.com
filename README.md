@@ -17,6 +17,11 @@ automatically within a minute or two.
 | `404.html` | What GitHub shows for a missing address. |
 | `assets/css/site.css` | All the styling (colors, fonts, layout). |
 | `assets/js/site.js` | The motion: the photos on the camera's screen, the arrival fades, the header, the résumé pop-up, the contact form. |
+| `assets/js/camera.js` | The opening's 3D camera on wide screens: it turns around as you scroll and pushes into its screen. Phones, reduced motion and browsers without WebGL keep the still. |
+| `assets/js/camera-scene.js` | The camera as a 3D scene: the model, the studio light, the screen. Shared by `camera.js` and the stills tool. |
+| `assets/vendor/three.module.min.js` | three.js r160, the 3D library, kept here so the site loads nothing from other websites. |
+| `assets/models/a7iii.glb` | The camera model: a free Sony a7 III from Sketchfab, with 2K textures. |
+| `tools/camera-stills.html` | Renders the opening's two stills from the 3D scene; see `assets/images/README.md`. Not linked from the site. |
 | `assets/images/` | One folder per section: `hero/` (the photos on the camera's screen), `camera/` (the camera itself), `work/`, `about/`, and `places/` (a folder per place on On the road, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
 | `assets/resume/` | `hao-bui.pdf`. Replace the file to update the Résumé pop-up. |
 | `assets/video/` | The Work section's films: H.264 MP4s under about 30 MB each, downloaded only when played. |
@@ -126,10 +131,13 @@ the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
 from the short list at the bottom of the first block. Delete the line that
-starts it: `rotatePhotos` (the photos taking turns on the camera's screen
-and the On the road postcard), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
+starts it: `mirrorScreenPhotosIntoBackdrop` (the blurred photo behind the
+opening), `rotatePhotos` (the photos taking turns on the camera's screen, its
+backdrop and the On the road postcard), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
 players' right-click guard), `revealOnArrival`, `underlineCurrentSection`,
-`dimHeaderOnScroll`.
+`dimHeaderOnScroll`. The 3D camera is its own file: delete the
+`<script type="module" src="assets/js/camera.js">` line at the bottom of
+`index.html` and the opening keeps its still.
 
 **Contact form** — The record button and "Start a project" open a pop-up
 form; without scripts they open an email instead. Messages are relayed
@@ -156,8 +164,9 @@ Working with others? To avoid overwriting each other:
 Each page tells the browser exactly what it may load, in the
 `Content-Security-Policy` line near its top. `index.html` allows scripts only
 from this site, styles and fonts from this site and Google Fonts, images from
-this site and YouTube's thumbnail server, network only to Formspree, and the
-résumé PDF as the only embedded document. `on-the-road.html` allows the same
+this site and YouTube's thumbnail server, network only to this site (the 3D
+camera's model) and Formspree, and the résumé PDF as the only embedded
+document. `on-the-road.html` allows the same
 scripts, styles, fonts and images, and nothing else: it has no form, no
 embedded document and no network calls. Anything a page's line leaves out is
 refused. Two consequences:

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; base-uri 'none'" />
+  <meta name="robots" content="noindex" />
+  <title>Camera stills — render tool</title>
+</head>
+<body>
+  <!-- Renders the opening's two stills from assets/js/camera-scene.js, the
+       same scene the 3D camera draws. Open it through a local server (see
+       assets/images/README.md), save each picture as PNG, and convert it to
+       WebP. The back still's screen position is printed for .camera-screen in
+       site.css. -->
+  <h1>Camera stills</h1>
+  <h2>a7iii-front.webp</h2>
+  <p id="front-still"></p>
+  <h2>a7iii-back.webp</h2>
+  <p id="back-still"></p>
+  <pre id="screen-position"></pre>
+  <script type="module" src="camera-stills.js"></script>
+</body>
+</html>

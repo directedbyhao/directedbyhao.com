@@ -20,7 +20,7 @@
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var PHOTO_TURN_MS = 5000;   // how long each photo stays on the camera's screen and the postcard
+  var PHOTO_TURN_MS = 5000;   // how long each photo stays on the camera's screen, its backdrop and the postcard
 
   /* ---------- footer year ---------- */
 
@@ -30,28 +30,44 @@
     });
   }
 
-  /* ---------- photos taking turns: the camera's screen, the postcard ----------
-     Every PHOTO_TURN_MS the next .slide in a frame takes over; the
-     stylesheet owns the cross-fade. A frame's .stamp shows the current
-     photo's data-place. One photo means nothing changes. */
+  /* ---------- the opening's backdrop: the screen's photo, blurred ----------
+     A copy of the photos on the camera's screen fills the opening behind
+     everything, so the screen's list in index.html is the only one to edit.
+     Without scripts the opening keeps its plain ground. */
 
-  function rotatePhotosIn(frame) {
-    var photos = frame.querySelectorAll('.slide');
-    var stamp = frame.querySelector('.stamp');
-    var activeIndex = 0;
-    function showPlace() { if (stamp) stamp.textContent = photos[activeIndex].dataset.place; }
-    showPlace();
-    if (photos.length < 2) return;
-    setInterval(function () {
-      photos[activeIndex].classList.remove('is-active');
-      activeIndex = (activeIndex + 1) % photos.length;
-      photos[activeIndex].classList.add('is-active');
-      showPlace();
-    }, PHOTO_TURN_MS);
+  function mirrorScreenPhotosIntoBackdrop() {
+    var screen = document.querySelector('.camera-screen');
+    var stage = document.querySelector('.opening-stage');
+    if (!screen || !stage) return;
+    var backdrop = document.createElement('div');
+    backdrop.className = 'opening-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+    screen.querySelectorAll('.slide').forEach(function (photo) { backdrop.appendChild(photo.cloneNode()); });
+    stage.insertBefore(backdrop, stage.firstChild);
   }
 
+  /* ---------- photos taking turns: the camera's screen, its backdrop, the postcard ----------
+     Every PHOTO_TURN_MS the next .slide in each frame takes over, all on one
+     clock so the screen and its backdrop change together; the stylesheet
+     owns the cross-fade. A frame's .stamp shows the current photo's
+     data-place. A frame with one photo never changes. */
+
   function rotatePhotos() {
-    document.querySelectorAll('.camera-screen, .postcard').forEach(rotatePhotosIn);
+    var frames = Array.prototype.map.call(document.querySelectorAll('.camera-screen, .opening-backdrop, .postcard'), function (frame) {
+      return { photos: frame.querySelectorAll('.slide'), stamp: frame.querySelector('.stamp'), activeIndex: 0 };
+    });
+    function showPlace(frame) {
+      if (frame.stamp) frame.stamp.textContent = frame.photos[frame.activeIndex].dataset.place;
+    }
+    function advance(frame) {
+      if (frame.photos.length < 2) return;
+      frame.photos[frame.activeIndex].classList.remove('is-active');
+      frame.activeIndex = (frame.activeIndex + 1) % frame.photos.length;
+      frame.photos[frame.activeIndex].classList.add('is-active');
+      showPlace(frame);
+    }
+    frames.forEach(showPlace);
+    setInterval(function () { frames.forEach(advance); }, PHOTO_TURN_MS);
   }
 
   /* ---------- full-screen dialog: the résumé ----------
@@ -180,6 +196,7 @@
   /* ---------- start everything ---------- */
 
   fillCopyrightYear();
+  mirrorScreenPhotosIntoBackdrop();
   rotatePhotos();
   openResumeOnClick();
   deterVideoSaving();

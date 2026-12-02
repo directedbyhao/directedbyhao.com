@@ -158,7 +158,9 @@ img { display: block; max-width: 100%; }
 /* ============================================================
    OPENING — the camera from the back, the photos on its screen
    ============================================================ */
-.opening {
+.opening { position: relative; }
+.opening-stage {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
@@ -166,18 +168,42 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: 48px;
   padding: calc(var(--bar-h) + 32px) var(--margin) 48px;
-  background: radial-gradient(ellipse 70% 60% at 65% 45%, #22232e 0%, var(--ground) 70%);
+  background: var(--ground);
 }
-.opening-text { order: -1; }
-.opening-camera { position: relative; }
+.opening-text { position: relative; z-index: 2; order: -1; }
+.opening-camera { position: relative; z-index: 1; }
+
+/* The photo on the camera's screen, blurred, fills the opening behind
+   everything (site.js copies it in), dimmed most where the words sit. */
+.opening-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.opening-backdrop .slide {
+  position: absolute;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  max-width: none;
+  object-fit: cover;
+  filter: blur(42px) saturate(1.35) brightness(0.5);
+  opacity: 0;
+  transition: opacity 1.6s var(--ease);
+}
+.opening-backdrop .slide.is-active { opacity: 1; }
+.opening-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(11, 12, 16, 0.75) 0%, rgba(11, 12, 16, 0.2) 45%, rgba(11, 12, 16, 0.1) 100%),
+    linear-gradient(180deg, transparent 70%, rgba(11, 12, 16, 0.8) 100%);
+}
 .camera-still { width: 100%; height: auto; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.6)); }
-/* The screen's place on the still, measured from the render that made it. */
+/* The screen's place on the back still, as tools/camera-stills.html prints it. */
 .camera-screen {
   position: absolute;
-  left: 7.234%;
-  top: 43.433%;
-  width: 55.194%;
-  height: 48.875%;
+  left: 6.415%;
+  top: 41.604%;
+  width: 48.942%;
+  height: 46.817%;
   overflow: hidden;
   border-radius: 4px;
   background: #000;
@@ -211,6 +237,40 @@ img { display: block; max-width: 100%; }
 }
 .opening-pitch { margin: 22px 0 0; max-width: 34ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); line-height: 1.45; }
 .opening-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
+
+/* The front still has no screen showing, so its photos wait for the turn.
+   This media query and the one on the opening's <source> must match. */
+@media (min-width: 861px) {
+  .camera-screen { display: none; }
+}
+
+/* ---- The opening, live: the 3D camera on a sticky stage (camera.js) ---- */
+.opening--live { height: 300vh; }
+.opening--live .opening-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.opening-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; }
+.opening--ready .opening-canvas { opacity: 1; }
+.opening--ready .camera-still { visibility: hidden; }
+
+/* The viewfinder: the push into the screen lands in this shot. */
+.viewfinder-shot { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; background: #000; }
+.viewfinder-shot img { width: 100%; height: 100%; object-fit: cover; }
+.viewfinder { position: absolute; inset: 0; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
+.viewfinder-corner { position: absolute; width: 42px; height: 42px; border: 2px solid rgba(244, 244, 242, 0.85); }
+.viewfinder-corner--top-left { left: var(--edge); top: calc(var(--bar-h) + 12px); border-right: 0; border-bottom: 0; }
+.viewfinder-corner--top-right { right: var(--edge); top: calc(var(--bar-h) + 12px); border-left: 0; border-bottom: 0; }
+.viewfinder-corner--bottom-left { left: var(--edge); bottom: 22px; border-right: 0; border-top: 0; }
+.viewfinder-corner--bottom-right { right: var(--edge); bottom: 22px; border-left: 0; border-top: 0; }
+.viewfinder-record {
+  position: absolute;
+  left: calc(var(--edge) + 56px);
+  top: calc(var(--bar-h) + 22px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+.viewfinder-record::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--record); }
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -742,7 +802,7 @@ body.modal-lock { overflow: hidden; }
    SMALL SCREENS
    ============================================================ */
 @media (max-width: 860px) {
-  .opening { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: calc(var(--bar-h) + 16px); }
+  .opening-stage { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: calc(var(--bar-h) + 16px); }
   .opening-text { order: 0; }
   .film, .film--tall { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .about, .road-postcard { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -769,7 +829,7 @@ body.modal-lock { overflow: hidden; }
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .camera-screen .slide, .postcard .slide, html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
+  .camera-screen .slide, .opening-backdrop .slide, .postcard .slide, html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
   .screen-rec::before, .record-button::after { animation: none; }

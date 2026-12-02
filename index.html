@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- The sha256 is of the one-line <script> below: change that line and
        this hash must change with it. Adding a new source: README, "Security". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com data:; media-src 'self'; connect-src https://formspree.io; object-src 'self'; frame-src 'self'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com data:; media-src 'self'; connect-src 'self' https://formspree.io; object-src 'self'; frame-src 'self'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
   <!-- Effects that need JavaScript start hidden only when this class is set,
        so a visitor without scripts never meets a blank state. -->
@@ -47,36 +47,47 @@
 
     <!-- ============================================================
          OPENING
-         Hao's camera, seen from the back, with his photos on its screen.
+         Hao's camera with his photos on its screen. On a wide screen it
+         turns around in 3D as you scroll and the view pushes into its
+         screen (assets/js/camera.js); everywhere else it is a still.
          EDIT ME: the name, the line under it and the pitch.
          ============================================================ -->
     <section id="top" class="opening">
-      <div class="opening-camera">
-        <img class="camera-still" src="assets/images/camera/a7iii-back.webp" alt="Hao's camera, seen from the back" width="1691" height="1274" fetchpriority="high" />
+      <div class="opening-stage">
+        <div class="opening-camera">
+          <!-- Wide screens show the camera from the front, as the 3D camera
+               starts; phones show its back with the photos on its screen.
+               The media query here and the one hiding .camera-screen in
+               site.css must match. -->
+          <picture>
+            <source media="(min-width: 861px)" srcset="assets/images/camera/a7iii-front.webp" width="1600" height="1200" />
+            <img class="camera-still" src="assets/images/camera/a7iii-back.webp" alt="Hao's camera" width="1907" height="1330" fetchpriority="high" />
+          </picture>
 
-        <!-- ---- PHOTOS ON THE CAMERA'S SCREEN -------------------------
-             EDIT ME: each <img> is one photo; two or more take turns.
-             Upload to assets/images/hero/ and copy a line; the first one is
-             the photo the browser fetches first, the rest wait.
-             See assets/images/README.md.
-             ------------------------------------------------------------- -->
-        <div class="camera-screen" aria-hidden="true">
-          <img class="slide is-active" src="assets/images/hero/jeju-coast-at-dusk.jpg" alt="" />
-          <img class="slide" src="assets/images/hero/kyoto-temple-terrace.jpg" alt="" fetchpriority="low" />
-          <img class="slide" src="assets/images/hero/sunset-over-the-sandbar.jpg" alt="" fetchpriority="low" />
-          <img class="slide" src="assets/images/hero/skyline.jpg" alt="" fetchpriority="low" />
-          <span class="screen-rec mono">REC</span>
+          <!-- ---- PHOTOS ON THE CAMERA'S SCREEN -------------------------
+               EDIT ME: each <img> is one photo; two or more take turns.
+               Upload to assets/images/hero/ and copy a line; the first one is
+               the photo the browser fetches first, the rest wait.
+               See assets/images/README.md.
+               ------------------------------------------------------------- -->
+          <div class="camera-screen" aria-hidden="true">
+            <img class="slide is-active" src="assets/images/hero/jeju-coast-at-dusk.jpg" alt="" />
+            <img class="slide" src="assets/images/hero/kyoto-temple-terrace.jpg" alt="" fetchpriority="low" />
+            <img class="slide" src="assets/images/hero/sunset-over-the-sandbar.jpg" alt="" fetchpriority="low" />
+            <img class="slide" src="assets/images/hero/skyline.jpg" alt="" fetchpriority="low" />
+            <span class="screen-rec mono">REC</span>
+          </div>
         </div>
-      </div>
 
-      <div class="opening-text">
-        <h1 class="opening-name">Hao Bui</h1>
-        <p class="opening-role mono">Filmmaker &amp; editor · Boston</p>
-        <p class="opening-pitch">Brand films, promos, events and social content, planned, shot, cut and colored by one person.</p>
-        <p class="opening-actions">
-          <a class="btn btn-solid" href="#work">See the work</a>
-          <a class="btn btn-record" href="#contact" data-contact-open>Start a project</a>
-        </p>
+        <div class="opening-text">
+          <h1 class="opening-name">Hao Bui</h1>
+          <p class="opening-role mono">Filmmaker &amp; editor · Boston</p>
+          <p class="opening-pitch">Brand films, promos, events and social content, planned, shot, cut and colored by one person.</p>
+          <p class="opening-actions">
+            <a class="btn btn-solid" href="#work">See the work</a>
+            <a class="btn btn-record" href="#contact" data-contact-open>Start a project</a>
+          </p>
+        </div>
       </div>
     </section>
 
@@ -367,6 +378,7 @@
   </div>
 
   <script src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/camera.js"></script>
 
 </body>
 </html>

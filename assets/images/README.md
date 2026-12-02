@@ -32,11 +32,17 @@ That's it. The first photo in the list is the one visitors see first.
 
 ## Also in here
 
-- `camera/a7iii-back.webp` — the camera seen from the back, rendered from a
-  3D model (a free Sony a7 III from Sketchfab) on a transparent background.
-  Where its screen sits on the picture is written as four percentages on
-  `.camera-screen` in `assets/css/site.css`; a new render needs those measured
-  again.
+- `camera/` — the opening's two stills of the 3D camera (a free Sony a7 III
+  from Sketchfab), on transparent backgrounds. `a7iii-front.webp` is what wide
+  screens show first, drawn exactly as the 3D camera's first frame, so the
+  model takes over without a jump. `a7iii-back.webp` is what phones show, the
+  camera turned around with the photos on its screen; where its screen sits is
+  written as four percentages on `.camera-screen` in `assets/css/site.css`.
+  If the model, its light or its first view change, render both again: run
+  `python3 -m http.server` in the repository, open
+  `http://localhost:8000/tools/camera-stills.html`, save each picture, convert
+  it to WebP at about 82% quality, and copy the printed percentages into
+  `site.css` and the back still's size into its `<img>`.
 - `work/` — posters for the films in Work, 1200px JPEGs, plus a client's logo
   where the client allows it.
 - `places/<city>/` — the photos under each place on On the road, and
