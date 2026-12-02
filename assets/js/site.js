@@ -26,12 +26,24 @@
   // Smooth wheel scrolling. Lenis skips itself for reduced motion, lets panels
   // like the modal and the map grid scroll on their own, and stays out while
   // a pop-up holds the page still (modal-lock).
-  if (window.Lenis) new Lenis({
-    autoRaf: true,
+  var lenis = window.Lenis && new Lenis({
     anchors: true,
     allowNestedScroll: true,
     prevent: function () { return document.body.classList.contains('modal-lock'); }
   });
+
+  // GSAP's clock drives Lenis, so ScrollTrigger animations stay in step with
+  // the smoothed scroll instead of lagging a frame behind it.
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    if (lenis) {
+      lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    }
+  } else if (lenis) {
+    (function raf(time) { lenis.raf(time); requestAnimationFrame(raf); })(0);
+  }
 
   /* ---------- the font flicker ----------
      EDIT ME: the faces a title cycles through, in order, before it
