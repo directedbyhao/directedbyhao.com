@@ -12,8 +12,8 @@ automatically within a minute or two.
 
 | Path | What it is |
 | ---- | ---------- |
-| `index.html` | The home page, built around Hao's camera: the opening (his photos on its screen), Work, Services, On the road (a postcard that opens the On the road page), About (with the résumé pop-up), Contact. |
-| `on-the-road.html` | On the road: every place Hao has filmed, each with its photos and vlogs, then Elsewhere for the ones without a pin. |
+| `index.html` | The home page, built around Hao's camera: the opening (his photos on its screen), Work, Services, Off the road (a postcard that opens the Off the road page), About (with the résumé pop-up), Contact. |
+| `off-the-road.html` | Off the road: every place Hao has filmed, each with its photos and vlogs, then Elsewhere for the ones without a pin. |
 | `404.html` | What GitHub shows for a missing address. |
 | `assets/css/site.css` | All the styling (colors, fonts, layout). |
 | `assets/js/site.js` | The motion: the photos on the camera's screen, the arrival fades, the header, the résumé pop-up, the contact form. |
@@ -22,7 +22,7 @@ automatically within a minute or two.
 | `assets/vendor/three.module.min.js` | three.js r160, the 3D library, kept here so the site loads nothing from other websites. |
 | `assets/models/a7iii.glb` | The camera model: a free Sony a7 III from Sketchfab, with 2K textures. |
 | `tools/camera-stills.html` | Renders the opening's two stills from the 3D scene; see `assets/images/README.md`. Not linked from the site. |
-| `assets/images/` | One folder per section: `hero/` (the photos on the camera's screen), `camera/` (the camera itself), `work/`, `about/`, and `places/` (a folder per place on On the road, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
+| `assets/images/` | One folder per section: `hero/` (the photos on the camera's screen), `camera/` (the camera itself), `work/`, `about/`, and `places/` (a folder per place on Off the road, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
 | `assets/resume/` | `hao-bui.pdf`. Replace the file to update the Résumé pop-up. |
 | `assets/video/` | The Work section's films: H.264 MP4s under about 30 MB each, downloaded only when played. |
 | `robots.txt` | Lets search engines index everything. |
@@ -79,7 +79,7 @@ the file itself is still public at its address, like every file on this site.
 the film in Work that shows it (`#` and the film's `id`). A service with no film
 yet leaves the link out.
 
-**Add a place to On the road** — In `on-the-road.html`, find the `PLACES`
+**Add a place to Off the road** — In `off-the-road.html`, find the `PLACES`
 section and copy one whole `<li class="place"> … </li>` block. The list runs in
 the order the route visits the places, so put the new one where it belongs on
 the trip. Set `data-lat` and `data-lon` (decimal degrees; south and west are
@@ -98,7 +98,7 @@ in the `ELSEWHERE` list the same way, newest first, its photo in
 `assets/images/places/elsewhere/`.
 
 **Change the tabs** — The header bar in each page has one link per section;
-on the home page each points at the section's `id`, and On the road links back
+on the home page each points at the section's `id`, and Off the road links back
 to them as `index.html#id`. Change both pages together.
 
 **Change your name, the pitch or the contact headline** — The name is the
@@ -107,7 +107,7 @@ headline is the `<h2>` in the footer.
 
 **Change the photos on the camera's screen** — See `assets/images/README.md`.
 
-**Change the On the road postcard** — In the `ON THE ROAD` section of
+**Change the Off the road postcard** — In the `OFF THE ROAD` section of
 `index.html`, each `<img class="slide">` is one photo, borrowed from
 `assets/images/places/`; its `data-place` is the place stamped in the corner.
 Copy a line to add one; the photos take turns every five seconds.
@@ -133,7 +133,7 @@ the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 from the short list at the bottom of the first block. Delete the line that
 starts it: `mirrorScreenPhotosIntoBackdrop` (the blurred photo behind the
 opening), `rotatePhotos` (the photos taking turns on the camera's screen, its
-backdrop and the On the road postcard), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
+backdrop and the Off the road postcard), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
 players' right-click guard), `revealOnArrival`, `underlineCurrentSection`,
 `dimHeaderOnScroll`. The 3D camera is its own file: delete the
 `<script type="module" src="assets/js/camera.js">` line at the bottom of
@@ -166,7 +166,7 @@ Each page tells the browser exactly what it may load, in the
 from this site, styles and fonts from this site and Google Fonts, images from
 this site and YouTube's thumbnail server, network only to this site (the 3D
 camera's model) and Formspree, and the résumé PDF as the only embedded
-document. `on-the-road.html` allows the same
+document. `off-the-road.html` allows the same
 scripts, styles, fonts and images, and nothing else: it has no form, no
 embedded document and no network calls. Anything a page's line leaves out is
 refused. Two consequences:

@@ -455,7 +455,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .about-facts dd { margin: 0; }
 .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 
-/* ---- On the road, on the home page: a postcard from his trips ---- */
+/* ---- Off the road, on the home page: a postcard from his trips ---- */
 .road-postcard { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: center; }
 .postcard { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #000; }
 .postcard .slide {
@@ -481,7 +481,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .road-open { margin: 28px 0 0; }
 
 /* ============================================================
-   ON THE ROAD — each place with its photos and vlogs
+   OFF THE ROAD — each place with its photos and vlogs
    ============================================================ */
 .road-intro { padding-top: calc(var(--bar-h) + 96px); }
 .road-intro .chapter-title { font-size: clamp(3rem, 8vw, 7rem); }

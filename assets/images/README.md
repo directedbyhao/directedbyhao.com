@@ -45,9 +45,9 @@ That's it. The first photo in the list is the one visitors see first.
   `site.css` and the back still's size into its `<img>`.
 - `work/` — posters for the films in Work, 1200px JPEGs, plus a client's logo
   where the client allows it.
-- `places/<city>/` — the photos under each place on On the road, and
+- `places/<city>/` — the photos under each place on Off the road, and
   `places/elsewhere/` for the ones without a pin. Around 1200px on the long
-  side; every file is listed in `on-the-road.html`, and the postcard on the
+  side; every file is listed in `off-the-road.html`, and the postcard on the
   home page borrows a few, so a photo removed here may need removing there too.
 - `about/hao.png` — the cut-out of Hao on the flip-out screen in About;
   transparent background. Its proportions are the `width` and `height` on its
