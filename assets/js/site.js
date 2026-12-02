@@ -23,6 +23,16 @@
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Smooth wheel scrolling. Lenis skips itself for reduced motion, lets panels
+  // like the modal and the map grid scroll on their own, and stays out while
+  // a pop-up holds the page still (modal-lock).
+  if (window.Lenis) new Lenis({
+    autoRaf: true,
+    anchors: true,
+    allowNestedScroll: true,
+    prevent: function () { return document.body.classList.contains('modal-lock'); }
+  });
+
   /* ---------- the font flicker ----------
      EDIT ME: the faces a title cycles through, in order, before it
      settles on the site font. `googleFontsFamily` is the family= value
