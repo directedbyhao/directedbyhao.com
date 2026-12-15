@@ -232,6 +232,7 @@
     var world = map.querySelector('.map-world');
     var yStretch = ROBINSON_HEIGHT_TO_WIDTH / (world.getAttribute('height') / world.getAttribute('width'));
     document.querySelectorAll('.place[id]').forEach(function (place) {
+      place.style.setProperty('--n', Math.min(place.querySelectorAll('.place-media > li').length, 5));   // its width in the packed rows
       var point = robinsonPoint(parseFloat(place.dataset.lat), parseFloat(place.dataset.lon));
       var pin = document.createElement('a');
       pin.className = 'pin';

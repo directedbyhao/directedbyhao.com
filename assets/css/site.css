@@ -684,8 +684,34 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
 .page-line { margin: 20px 0 0; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
 @media (min-width: 861px) { .page-intro .page-line { white-space: nowrap; } }   /* one line wherever it fits */
 .road-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
-.places { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 64px; }
-.place { display: grid; gap: 18px; scroll-margin-top: calc(var(--bar-h) + 16px); }
+/* Places pack into a five-card grid: each one spans as many columns as it
+   has photos and vlogs (--n, set by site.js, up to 5), and a small place
+   fills the gap beside another, so every card is the same size and rows
+   stay full. Narrower screens stack places one per row. */
+.places { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 40px 24px; }
+.place {
+  --n: 1;
+  grid-column: span var(--n);
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(244, 244, 242, 0.1);
+  scroll-margin-top: calc(var(--bar-h) + 16px);
+}
+@media (max-width: 1100px) {
+  .places { grid-template-columns: minmax(0, 1fr); }
+  .place { grid-column: auto; }
+  .places .place .place-media { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+}
+.place::before {
+  content: attr(data-country);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
 .map { position: relative; margin: 32px 0 0; }
 .map-world { width: 100%; height: auto; opacity: 0.55; }
 .pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.3); }
@@ -707,15 +733,16 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   transition: opacity 0.15s;
 }
 .pin:hover .pin-name, .pin:focus-visible .pin-name { opacity: 1; }
-.place-name { margin: 0; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 700; font-stretch: 112%; }
+.place-name { margin: -6px 0 0; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 700; font-stretch: 112%; }
 .place-media {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 28px 18px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 22px 16px;
 }
+.place .place-media { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
 .chapter > .place-media { margin-top: 48px; }
 .place-media li { min-width: 0; }
 .place-media img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; background: var(--surface); }
@@ -1037,7 +1064,7 @@ body.modal-lock { overflow: hidden; }
   .door-label { padding: 8px 12px; font-size: 0.66rem; letter-spacing: 0.06em; }   /* three doors share a phone's width */
   .service { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
   .about-facts > div { grid-template-columns: 1fr; gap: 2px; }
-  .place-media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .place-media, .places .place .place-media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
   .media-title { font-size: 0.9rem; }
   .modal { padding: 12px; }
   .modal-box { padding: 34px 22px 26px; }
