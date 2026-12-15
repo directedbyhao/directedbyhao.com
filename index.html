@@ -107,9 +107,9 @@
          pop-up; replace that file to update it.
          ============================================================ -->
     <section id="about" class="chapter">
-      <!-- The moving background: bokeh, film-strip meteors, flash bursts and
-           apertures, drawn by site.js (aboutSky). -->
-      <canvas class="about-sky" aria-hidden="true"></canvas>
+      <!-- The moving background: bokeh, film-strip meteors and flash
+           bursts, drawn by site.js (the skies). -->
+      <canvas class="about-sky" data-sky="bokeh" aria-hidden="true"></canvas>
       <h2 class="chapter-title" data-reveal>About</h2>
       <div class="about" data-reveal>
         <div class="flip-screen">
@@ -153,6 +153,7 @@
        EDIT ME: the headline and the line under it.
        ============================================================ -->
   <footer id="contact" class="contact">
+    <canvas class="contact-sky" data-sky="record" aria-hidden="true"></canvas>
     <p class="contact-kicker mono">Press record</p>
     <a class="record-button" href="mailto:haocinema@gmail.com" data-contact-open aria-label="Start a project: open the contact form"></a>
     <h2 class="contact-title" data-reveal>Start a project</h2>

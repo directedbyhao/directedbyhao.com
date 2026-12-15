@@ -19,6 +19,8 @@
   --record:     #e0392e;
   --select:     #e8572a;   /* the highlighted row of a camera menu */
   --stamp:      #ff9a2e;   /* the date-stamp orange old cameras burned into photos */
+  --accent:     var(--record);   /* each page's own colour: titles, pins, dates, the moving background */
+  --accent-rgb: 224, 57, 46;
 
   --edge:       max(16px, 3.2vw);   /* the header's side padding */
   --margin:     max(clamp(16px, 6vw, 96px), calc(50vw - 600px));   /* the content column's side margin: 6% of the window, centring 1200px when wider */
@@ -30,6 +32,12 @@
 
   color-scheme: dark;
 }
+
+/* Each page's own accent: Work electric blue, UGC lime, Travel teal; the
+   home page keeps the record red. Set from <body data-title-move>. */
+body[data-title-move="focus"] { --accent: #4f8cff; --accent-rgb: 79, 140, 255; --select: #3567d6; }
+body[data-title-move="pop"]   { --accent: #a3e635; --accent-rgb: 163, 230, 53; }
+body[data-title-move="flip"]  { --accent: #2dd4bf; --accent-rgb: 45, 212, 191; }
 
 /* ---- Base ---- */
 * { box-sizing: border-box; }
@@ -352,7 +360,7 @@ html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters
   bottom: 0.08em;
   left: calc(100% + 0.12em);
   width: 0.08em;
-  background: var(--record);
+  background: var(--accent);
   opacity: 0;
 }
 .is-split[data-move="type"].is-playing::before { animation: cursor-blink 0.5s steps(1) 8; }
@@ -374,7 +382,7 @@ html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters
 .is-split[data-move="pop"].is-playing .title-letter { animation: caption-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(var(--i) * 55ms); }
 @keyframes caption-pop {
   0%   { opacity: 0; transform: translateY(0.6em) scale(0.3) rotate(-14deg); }
-  60%  { opacity: 1; color: var(--record); }
+  60%  { opacity: 1; color: var(--accent); }
   100% { opacity: 1; transform: none; color: inherit; }
 }
 
@@ -400,7 +408,7 @@ html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters
   bottom: -0.18em;
   height: 3px;
   width: 100%;
-  background: var(--record);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
   opacity: 0;
@@ -588,6 +596,11 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   pointer-events: none;
 }
 .about-sky { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
+/* The moving background behind a whole page (Work, UGC, Travel) and behind
+   the Press record footer on every page (site.js, the skies). */
+.page-sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.contact { isolation: isolate; }
+.contact-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 
 /* ---- About: Hao on the flip-out screen ---- */
 .about {
@@ -636,7 +649,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .clients .mono { font-size: 0.7em; font-weight: 400; color: var(--muted); }
 .journal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
 .entry img, .entry video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
-.entry-date { margin: 14px 0 4px; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stamp); }
+.entry-date { margin: 14px 0 4px; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
 .entry-title { margin: 0 0 6px; font-weight: 600; font-size: 1.3rem; }
 .entry-text { margin: 0; font-size: 0.95rem; color: var(--muted); }
 
@@ -659,7 +672,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .place { display: grid; gap: 18px; scroll-margin-top: calc(var(--bar-h) + 16px); }
 .map { position: relative; margin: 32px 0 0; }
 .map-world { width: 100%; height: auto; opacity: 0.55; }
-.pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--record); box-shadow: 0 0 0 4px rgba(224, 57, 46, 0.3); }
+.pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.3); }
 .pin::before { content: ""; position: absolute; inset: -9px; }   /* a bigger target for a finger */
 .pin:hover, .pin:focus-visible { z-index: 1; text-decoration: none; background: var(--ink); }
 .pin-name {
