@@ -28,6 +28,23 @@
     });
   }
 
+  /* ---------- home: the hero photos take turns ----------
+     Every HERO_TURN_MS the next .hero-photo takes over; the stylesheet owns
+     the cross-fade. Reduced motion keeps the first photo. */
+
+  var HERO_TURN_MS = 3000;
+
+  function rotateHeroPhotos() {
+    var photos = document.querySelectorAll('.hero-photo');
+    if (photos.length < 2 || reducedMotion) return;
+    var active = 0;
+    setInterval(function () {
+      photos[active].classList.remove('is-active');
+      active = (active + 1) % photos.length;
+      photos[active].classList.add('is-active');
+    }, HERO_TURN_MS);
+  }
+
   /* ---------- home: the hero splits into three doors ----------
      The hero is a tall section whose stage sticks to the window. Scrolling
      through it sets --p from 0 to 1 on the stage; the stylesheet turns
@@ -37,7 +54,8 @@
 
   function splitHeroIntoDoors() {
     var hero = document.querySelector('.hero');
-    if (!hero || reducedMotion) return;
+    if (!hero) return;
+    if (reducedMotion) { hero.classList.add('hero--plain'); return; }
     var stage = hero.querySelector('.hero-stage');
     hero.classList.add('hero--live');
     var queued = false;
@@ -228,6 +246,7 @@
   /* ---------- start everything ---------- */
 
   fillCopyrightYear();
+  rotateHeroPhotos();
   splitHeroIntoDoors();
   pinPlacesOnMap();
   openResumeOnClick();

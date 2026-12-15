@@ -149,7 +149,9 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
   background: var(--ground);
 }
-.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.hero-photos { position: absolute; inset: 0; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0; transition: opacity 1.2s var(--ease); }
+.hero-photo.is-active { opacity: 1; }
 .hero-text { position: relative; z-index: 4; padding: calc(var(--bar-h) + 7vh) var(--margin) 0; text-align: center; pointer-events: none; }
 .hero-name {
   margin: 0;
@@ -159,10 +161,35 @@ img { display: block; max-width: 100%; }
   line-height: 0.9;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  white-space: nowrap;   /* the name stays on one line; the size above fits a phone */
 }
-.hero-role { margin: 22px 0 0; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.hero-role { margin: 22px 0 0; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(244, 244, 242, 0.88); }
 .hero-text { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
 .hero-pitch { margin: 10px auto 0; max-width: 40ch; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.45; }
+.hero-socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; pointer-events: auto; }
+.hero-socials .btn { gap: 9px; background: rgba(11, 12, 16, 0.4); backdrop-filter: blur(6px); }
+.social-icon { width: 18px; height: 18px; flex: none; }
+/* The booking status above the name, with a slow pulse. */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 22px;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(11, 12, 16, 0.4);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8; animation: status-pulse 2.2s ease-out infinite; }
+@keyframes status-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0.6); }
+  70%  { box-shadow: 0 0 0 9px rgba(126, 226, 168, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0); }
+}
 
 .doors { position: relative; z-index: 1; display: flex; gap: 12px; height: 70vh; margin-top: 30vh; padding: 0 var(--edge) var(--edge); }
 .door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: grid; place-items: center; transition: flex-grow 0.5s var(--ease); }
@@ -232,6 +259,9 @@ img { display: block; max-width: 100%; }
 .hero--live .door-photo { opacity: var(--fill); }
 .hero--live .door-label { opacity: var(--fill); }
 .hero--live:not(.is-split) .doors { pointer-events: none; }
+/* Until site.js picks live or plain, the doors wait, so they never flash over the photo. */
+html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
+.hero--live.is-split .hero-text { visibility: hidden; }   /* faded out: its buttons stop taking clicks */
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -389,7 +419,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   overflow: hidden;
   border: 10px solid #1d1e23;
   border-radius: 18px;
-  background: linear-gradient(180deg, #837da2 0%, #523355 60%, #2a1c33 100%);
+  background: #2a1c33 url("../images/about/background.jpg") 56% 50% / cover;   /* Hao's sunset photo from Gangneung */
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
 }
 /* A selfie screen shows its subject mirrored. */
@@ -806,5 +836,6 @@ body.modal-lock { overflow: hidden; }
   html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service, .door, .door-photo, .door::after { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
-  .record-button::after { animation: none; }
+  .record-button::after, .status-dot { animation: none; }
+  .hero-photo { transition: none; }
 }
