@@ -396,6 +396,194 @@
     });
   }
 
+  /* ---------- About: the moving background ----------
+     Like a night sky, but a camera's: out-of-focus bokeh lights drift and
+     twinkle, short strips of film streak across like meteors, a camera
+     flash bursts now and then, and faint aperture blades turn slowly. It
+     draws only while About is on screen; reduced motion draws one still
+     frame of the bokeh. EDIT ME: the colours and how often things happen. */
+
+  var SKY_COLOURS = ['255, 190, 110', '110, 220, 230', '255, 120, 190', '150, 160, 255', '255, 240, 200'];
+  var SKY_BOKEH = 34;
+  var SKY_APERTURES = 4;
+  var SKY_STRIP_EVERY_MS = [2200, 5200];   // a film-strip meteor every 2.2 to 5.2 seconds
+  var SKY_FLASH_EVERY_MS = [4500, 9000];
+
+  function aboutSky() {
+    var canvas = document.querySelector('.about-sky');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var width = 0, height = 0, ratio = 1;
+    function rand(min, max) { return min + Math.random() * (max - min); }
+    function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+    var bokeh = [], apertures = [], strips = [], flashes = [];
+    var nextStrip = 0, nextFlash = 0;
+
+    function size() {
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.offsetWidth;
+      height = canvas.offsetHeight;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+    function seed() {
+      bokeh = [];
+      for (var i = 0; i < SKY_BOKEH; i++) {
+        bokeh.push({ x: rand(0, width), y: rand(0, height), r: rand(6, 34), colour: pick(SKY_COLOURS),
+                     alpha: rand(0.05, 0.2), vx: rand(-6, 6), vy: rand(-10, -2), phase: rand(0, Math.PI * 2) });
+      }
+      apertures = [];
+      for (var k = 0; k < SKY_APERTURES; k++) {
+        apertures.push({ x: rand(0, width), y: rand(0, height), r: rand(40, 90), turn: rand(0, Math.PI), spin: rand(-0.15, 0.15) });
+      }
+    }
+
+    function drawBokeh(dot, t) {
+      var twinkle = 0.65 + 0.35 * Math.sin(t / 900 + dot.phase);
+      var glow = ctx.createRadialGradient(dot.x, dot.y, 0, dot.x, dot.y, dot.r);
+      glow.addColorStop(0, 'rgba(' + dot.colour + ',' + (dot.alpha * twinkle) + ')');
+      glow.addColorStop(0.7, 'rgba(' + dot.colour + ',' + (dot.alpha * twinkle * 0.55) + ')');
+      glow.addColorStop(1, 'rgba(' + dot.colour + ',0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(dot.x, dot.y, dot.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Six blades around an open centre, drawn as thin lines.
+    function drawAperture(ring) {
+      ctx.save();
+      ctx.translate(ring.x, ring.y);
+      ctx.rotate(ring.turn);
+      ctx.strokeStyle = 'rgba(244, 244, 242, 0.07)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+      for (var b = 0; b < 6; b++) {
+        var angle = b * Math.PI / 3;
+        ctx.moveTo(Math.cos(angle) * ring.r, Math.sin(angle) * ring.r);
+        ctx.lineTo(Math.cos(angle + 2.1) * ring.r * 0.42, Math.sin(angle + 2.1) * ring.r * 0.42);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    // A short strip of film with sprocket holes, a fading trail behind it.
+    function drawStrip(strip) {
+      ctx.save();
+      ctx.translate(strip.x, strip.y);
+      ctx.rotate(strip.angle);
+      ctx.globalAlpha = strip.life;
+      var trail = ctx.createLinearGradient(-strip.trail, 0, 0, 0);
+      trail.addColorStop(0, 'rgba(' + strip.colour + ',0)');
+      trail.addColorStop(1, 'rgba(' + strip.colour + ',0.55)');
+      ctx.fillStyle = trail;
+      ctx.fillRect(-strip.trail, -2, strip.trail, 4);
+      ctx.fillStyle = 'rgba(20, 20, 24, 0.95)';
+      ctx.fillRect(0, -9, 34, 18);
+      ctx.fillStyle = 'rgba(' + strip.colour + ',0.9)';
+      ctx.fillRect(4, -5, 11, 10);
+      ctx.fillRect(19, -5, 11, 10);
+      ctx.fillStyle = 'rgba(244, 244, 242, 0.85)';
+      for (var h = 0; h < 4; h++) {
+        ctx.fillRect(3 + h * 8, -8, 3, 2);
+        ctx.fillRect(3 + h * 8, 6, 3, 2);
+      }
+      ctx.restore();
+    }
+    // A flash: a white burst with four thin flare lines.
+    function drawFlash(flash) {
+      var grow = 1 - flash.life;
+      var r = 20 + grow * 140;
+      var burst = ctx.createRadialGradient(flash.x, flash.y, 0, flash.x, flash.y, r);
+      burst.addColorStop(0, 'rgba(255, 255, 255,' + (0.45 * flash.life) + ')');
+      burst.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = burst;
+      ctx.beginPath();
+      ctx.arc(flash.x, flash.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255,' + (0.5 * flash.life) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var f = 0; f < 4; f++) {
+        var angle = f * Math.PI / 4 + 0.3;
+        var reach = r * (f % 2 ? 0.9 : 1.6);
+        ctx.moveTo(flash.x - Math.cos(angle) * reach, flash.y - Math.sin(angle) * reach);
+        ctx.lineTo(flash.x + Math.cos(angle) * reach, flash.y + Math.sin(angle) * reach);
+      }
+      ctx.stroke();
+    }
+
+    function step(t, dt) {
+      ctx.clearRect(0, 0, width, height);
+      ctx.globalCompositeOperation = 'lighter';
+      bokeh.forEach(function (dot) {
+        dot.x += dot.vx * dt; dot.y += dot.vy * dt;
+        if (dot.y < -dot.r) { dot.y = height + dot.r; dot.x = rand(0, width); }
+        if (dot.x < -dot.r) dot.x = width + dot.r;
+        if (dot.x > width + dot.r) dot.x = -dot.r;
+        drawBokeh(dot, t);
+      });
+      ctx.globalCompositeOperation = 'source-over';
+      apertures.forEach(function (ring) { ring.turn += ring.spin * dt; drawAperture(ring); });
+
+      if (t > nextStrip) {
+        var angle = rand(0.35, 0.6);
+        strips.push({ x: rand(-100, width * 0.6), y: rand(-60, height * 0.35), angle: angle, speed: rand(420, 640),
+                      trail: rand(120, 220), colour: pick(SKY_COLOURS), life: 1 });
+        nextStrip = t + rand(SKY_STRIP_EVERY_MS[0], SKY_STRIP_EVERY_MS[1]);
+      }
+      strips = strips.filter(function (strip) {
+        strip.x += Math.cos(strip.angle) * strip.speed * dt;
+        strip.y += Math.sin(strip.angle) * strip.speed * dt;
+        if (strip.x > width * 0.75 || strip.y > height * 0.8) strip.life -= dt * 1.6;   // fades out as it burns up
+        drawStrip(strip);
+        return strip.life > 0 && strip.x < width + 300 && strip.y < height + 300;
+      });
+
+      if (t > nextFlash) {
+        flashes.push({ x: rand(width * 0.05, width * 0.95), y: rand(height * 0.1, height * 0.9), life: 1 });
+        nextFlash = t + rand(SKY_FLASH_EVERY_MS[0], SKY_FLASH_EVERY_MS[1]);
+      }
+      ctx.globalCompositeOperation = 'lighter';
+      flashes = flashes.filter(function (flash) {
+        flash.life -= dt * 2.2;
+        if (flash.life > 0) drawFlash(flash);
+        return flash.life > 0;
+      });
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    size();
+    seed();
+    if (reducedMotion) { bokeh.forEach(function (dot) { drawBokeh(dot, 0); }); return; }
+
+    var running = false, last = 0;
+    function frame(t) {
+      if (!running) return;
+      var dt = Math.min((t - last) / 1000, 0.05);
+      last = t;
+      step(t, dt);
+      requestAnimationFrame(frame);
+    }
+    new IntersectionObserver(function (entries) {
+      var visible = entries[0].isIntersecting;
+      if (visible && !running) {
+        running = true;
+        last = performance.now();
+        nextStrip = last + 600;
+        nextFlash = last + 1800;
+        requestAnimationFrame(frame);
+      }
+      if (!visible) running = false;
+    }).observe(canvas);
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { size(); seed(); }, 200);
+    });
+  }
+
   /* ---------- home: the viewfinder's timecode ----------
      Counts hours:minutes:seconds:frames at 24 frames a second from the
      moment the page opens, as a camera does once REC is pressed. */
@@ -457,6 +645,7 @@
   deterVideoSaving();
   playTitles();
   runTimecode();
+  aboutSky();
   revealOnArrival();
   underlineCurrentSection();
   dimHeaderOnScroll();

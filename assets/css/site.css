@@ -566,6 +566,29 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   border-bottom: 5px solid transparent;
 }
 
+/* ---- About: the section's own backdrop ----
+   Hao's Osaka night photo, blurred and dimmed to a wash of neon colour,
+   fading into the page's ground at the top and bottom. The canvas between
+   the two (site.js, aboutSky) draws the moving lights. */
+#about { position: relative; isolation: isolate; overflow: hidden; padding-bottom: 140px; }
+#about::before {
+  content: "";
+  position: absolute;
+  inset: -60px;
+  z-index: -3;
+  background: url("../images/places/osaka/osaka-dotonbori-at-night.jpg") center / cover;
+  filter: blur(22px) brightness(0.36) saturate(1.35);
+}
+#about::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, var(--ground) 0%, rgba(11, 12, 16, 0.35) 20%, rgba(11, 12, 16, 0.35) 80%, var(--ground) 100%);
+  pointer-events: none;
+}
+.about-sky { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
+
 /* ---- About: Hao on the flip-out screen ---- */
 .about {
   display: grid;
@@ -580,7 +603,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   overflow: hidden;
   border: 10px solid #1d1e23;
   border-radius: 18px;
-  background: #2a1c33 url("../images/about/background.jpg") 56% 50% / cover;   /* Hao's sunset photo from Gangneung */
+  background: #2a1c33 url("../images/hero/jeju-coast-at-dusk.jpg") 62% 40% / cover;   /* Hao's Jeju dusk: purple sky, the island, blue water */
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
 }
 /* A selfie screen shows its subject mirrored. */
