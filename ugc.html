@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- The sha256 is of the one-line <script> below: change that line and
        this hash must change with it. Adding a new source: README, "Security". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; media-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; media-src 'self'; object-src 'none'; frame-src 'none'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
   <!-- Effects that need JavaScript start hidden only when this class is set,
        so a visitor without scripts never meets a blank state. -->
@@ -36,7 +36,7 @@
       <a href="work.html">Work</a>
       <a href="ugc.html" aria-current="page">UGC</a>
       <a href="travel.html">Travel</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="#contact" data-contact-open>Contact</a>
     </nav>
   </header>
 
@@ -65,7 +65,7 @@
         <li class="ugc-soon">
           <p class="mono">Coming soon</p>
           <p>The first UGC videos are on their way.</p>
-          <a class="btn btn-record" href="index.html#contact">Start a project</a>
+          <a class="btn btn-record" href="mailto:haocinema@gmail.com" data-contact-open>Start a project</a>
         </li>
       </ul>
     </section>
@@ -73,14 +73,92 @@
   </main>
 
   <!-- ============================================================
-       CONTACT — the record button takes you to the form on the home page.
+       CONTACT — the record button and the Contact tab open the form below.
        ============================================================ -->
-  <footer class="contact">
+  <footer id="contact" class="contact">
     <p class="contact-kicker mono">Press record</p>
-    <a class="record-button" href="index.html#contact" aria-label="Start a project: go to the contact form"></a>
+    <a class="record-button" href="mailto:haocinema@gmail.com" data-contact-open aria-label="Start a project: open the contact form"></a>
     <h2 class="contact-title" data-reveal>Start a project</h2>
     <p class="footer-copy">© <span class="year"></span> Hao Bui · directedbyhao.com · Site by <a href="https://github.com/yalongwastaken" target="_blank" rel="noopener noreferrer">Anthony Yalong</a></p>
   </footer>
+
+  <!-- ============================================================
+       CONTACT MODAL
+       Pops up in the center of the screen when someone presses the record
+       button or "Start a project". The behaviour lives in site.js.
+       ============================================================ -->
+  <div class="modal" id="contact-modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+
+    <div class="modal-box"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="contact-modal-title">
+
+      <button class="modal-close" type="button" data-close aria-label="Close contact form">&times;</button>
+
+      <div id="contact-modal-head">
+        <p class="modal-kicker">Get in touch</p>
+        <h2 class="modal-title" id="contact-modal-title">Let's film something.</h2>
+        <p class="modal-sub">
+          Tell me what you've got in mind — I read every message.
+        </p>
+      </div>
+
+      <form class="contact-form" id="contact-form" novalidate>
+
+        <div class="field">
+          <label for="cf-name">Name</label>
+          <input id="cf-name" name="name" type="text" autocomplete="name" placeholder="Your name" required />
+          <p class="field-error" id="cf-name-error"></p>
+        </div>
+
+        <div class="field">
+          <label for="cf-email">Email</label>
+          <input id="cf-email" name="email" type="email" autocomplete="email" placeholder="you@email.com" required />
+          <p class="field-error" id="cf-email-error"></p>
+        </div>
+
+        <!-- EDIT ME: change these options to the kinds of work you take on -->
+        <div class="field">
+          <label for="cf-topic">What's it for?</label>
+          <select id="cf-topic" name="topic">
+            <option>Concert or event</option>
+            <option>Trip or travel</option>
+            <option>Brand or promo</option>
+            <option>Personal / everyday</option>
+            <option>Something else</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="cf-message">Message</label>
+          <textarea id="cf-message" name="message" rows="4"
+                    placeholder="When, where, and what you're picturing…" required></textarea>
+          <p class="field-error" id="cf-message-error"></p>
+        </div>
+
+        <!-- Spam trap: hidden from people, Formspree drops anything that fills it. -->
+        <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+        <p class="form-error" id="cf-error" role="alert"></p>
+
+        <button class="btn btn-solid" type="submit" id="cf-submit">Send message</button>
+
+        <p class="form-note">
+          Prefer email? <a href="mailto:haocinema@gmail.com">haocinema@gmail.com</a>
+        </p>
+      </form>
+
+      <div class="form-success" id="contact-success" hidden>
+        <div class="success-mark" aria-hidden="true">✓</div>
+        <h3 id="contact-success-title">Message sent.</h3>
+        <p>Thanks for reaching out — I'll get back to you soon.</p>
+        <button class="btn" type="button" data-close>Close</button>
+      </div>
+
+    </div>
+  </div>
 
   <script src="assets/js/site.js"></script>
 

@@ -159,6 +159,48 @@
     update();
   }
 
+  /* ---------- home: a door zooms into its page ----------
+     A click on a door lifts a copy of it out of the page and grows it to
+     fill the window in full colour, then dips to black and opens the page,
+     which arrives with its own short zoom (the stylesheet's page-in).
+     A click with a modifier key (a new tab) and reduced motion go straight
+     there. Coming back with the browser's Back button removes the copy. */
+
+  var DOOR_ZOOM_MS = 750;
+
+  function zoomThroughDoors() {
+    if (reducedMotion) return;
+    document.querySelectorAll('.door').forEach(function (door) {
+      door.addEventListener('click', function (event) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        var box = door.getBoundingClientRect();
+        var zoom = document.createElement('div');
+        zoom.className = 'door-zoom';
+        zoom.setAttribute('aria-hidden', 'true');
+        zoom.appendChild(door.querySelector('.door-photo').cloneNode());
+        var label = door.querySelector('.door-label').cloneNode(true);
+        zoom.appendChild(label);
+        zoom.style.left = box.left + 'px';
+        zoom.style.top = box.top + 'px';
+        zoom.style.width = box.width + 'px';
+        zoom.style.height = box.height + 'px';
+        document.body.appendChild(zoom);
+        zoom.getBoundingClientRect();          // lay out the start before moving
+        zoom.classList.add('is-zooming');
+        zoom.style.left = '0px';
+        zoom.style.top = '0px';
+        zoom.style.width = window.innerWidth + 'px';
+        zoom.style.height = window.innerHeight + 'px';
+        setTimeout(function () { window.location.href = door.href; }, DOOR_ZOOM_MS);
+      });
+    });
+    window.addEventListener('pageshow', function (event) {
+      if (!event.persisted) return;
+      document.querySelectorAll('.door-zoom').forEach(function (zoom) { zoom.remove(); });
+    });
+  }
+
   /* ---------- Travel: a pin on the map for every place ----------
      The map image is the Robinson projection of the whole world, centred
      on 10°E and cropped above Antarctica (Wikimedia's BlankMap-World). A
@@ -385,6 +427,7 @@
   rotateHeroPhotos();
   startNameFlicker();
   splitHeroIntoDoors();
+  zoomThroughDoors();
   pinPlacesOnMap();
   openResumeOnClick();
   deterVideoSaving();
