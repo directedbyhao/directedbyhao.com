@@ -30,7 +30,8 @@
 
   /* ---------- home: the hero photos take turns ----------
      Every HERO_TURN_MS the next .hero-photo takes over; the stylesheet owns
-     the cross-fade. Reduced motion keeps the first photo. */
+     the cross-fade. Reduced motion keeps the first photo; scrolling into
+     the doors pauses it. */
 
   var HERO_TURN_MS = 3000;
 
@@ -38,7 +39,10 @@
     var photos = document.querySelectorAll('.hero-photo');
     if (photos.length < 2 || reducedMotion) return;
     var active = 0;
+    var hero = document.querySelector('.hero');
     setInterval(function () {
+      // Paused once the doors start opening, so two photos never blend behind them.
+      if (hero.getBoundingClientRect().top < -40) return;
       photos[active].classList.remove('is-active');
       active = (active + 1) % photos.length;
       photos[active].classList.add('is-active');
