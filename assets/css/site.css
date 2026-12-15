@@ -663,7 +663,23 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 /* ============================================================
    PAGE TOPS, AND TRAVEL — the map, then each place with its photos and vlogs
    ============================================================ */
-.page-intro { padding-top: calc(var(--bar-h) + 96px); }
+.page-intro { padding-top: calc(var(--bar-h) + 64px); padding-bottom: 0; }
+/* Under a page's big name, its sections get smaller numbered labels in the
+   page's colour, so the name and the first section never stack as two
+   giant titles. */
+body[data-title-move]:not([data-title-move="type"]) { counter-reset: section; }
+body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) { padding-top: 72px; counter-increment: section; }
+body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .chapter-title { font-size: clamp(1.3rem, 2.2vw, 1.9rem); letter-spacing: 0.14em; }
+body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .chapter-title::before {
+  content: counter(section, decimal-leading-zero);
+  margin-right: 0.8em;
+  font-family: var(--mono);
+  font-size: 0.6em;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  vertical-align: 0.25em;
+  color: var(--accent);
+}
 .page-intro .chapter-title { font-size: clamp(2.4rem, 5.5vw, 4.6rem); }
 .page-line { margin: 20px 0 0; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
 @media (min-width: 861px) { .page-intro .page-line { white-space: nowrap; } }   /* one line wherever it fits */

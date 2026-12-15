@@ -401,7 +401,7 @@
      screen; reduced motion draws one still frame. Colours come from the
      page's --accent-rgb, so each page's background matches its titles.
        bokeh    About: out-of-focus lights, film-strip meteors, flashes
-       film     Work: an old projector, with scratches, dust, flicker and strips
+       film     Work: an old projector, with scratches, dust and strips
        phones   UGC: vertical phone frames floating up like stories
        flights  Travel: a faint map grid, twinkling dots, flight paths
        record   Press record: a live audio waveform and rising specks
@@ -504,7 +504,6 @@
       return {
         seed: function () {},
         step: function (ctx, t, dt, w, h) {
-          if (Math.random() < 0.15) { ctx.fillStyle = 'rgba(255, 245, 225,' + rand(0, 0.025) + ')'; ctx.fillRect(0, 0, w, h); }   // the projector's light flickers
           if (Math.random() < 0.06) scratches.push({ x: rand(0, w), life: rand(0.15, 0.5), drift: rand(-20, 20) });
           if (Math.random() < 0.35) dust.push({ x: rand(0, w), y: rand(0, h), r: rand(0.6, 2.2), life: rand(0.05, 0.14), hair: Math.random() < 0.2 });
           ctx.lineWidth = 1;
