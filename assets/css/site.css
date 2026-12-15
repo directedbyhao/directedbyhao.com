@@ -760,6 +760,40 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   background: rgba(11, 12, 16, 0.72);
   font-size: 0.75rem;
 }
+/* Photos and videos read differently at a glance: a photo is a print
+   (cream border, deeper at the bottom, a "Photo" tag), a video is a screen
+   (dark, a big play button, a "Video" tag in the page's colour). */
+.place-media li { position: relative; }
+.place-media li > img { padding: 6px 6px 20px; background: #efe9dd; border-radius: 2px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
+.place-media li:has(> img)::before,
+.place-media .clip::before {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  left: 12px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.place-media li:has(> img)::before { content: "Photo"; background: rgba(239, 233, 221, 0.92); color: #1b1c22; }
+.place-media .clip::before { content: "▶ Video"; background: var(--accent); color: #0b0c10; font-weight: 600; }
+.place-media .clip img { box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35); }
+.place-media .clip::after {
+  left: 50%;
+  top: 50%;
+  bottom: auto;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(244, 244, 242, 0.85);
+  font-size: 0.9rem;
+  transition: transform 0.2s var(--ease), background 0.2s;
+}
+.place-media .clip:hover::after, .place-media .clip:focus-visible::after { transform: translate(-50%, -50%) scale(1.12); background: var(--accent); color: #0b0c10; }
+
 .media-title { margin: 10px 0 0; font-weight: 600; line-height: 1.35; }
 .media-when { margin: 4px 0 0; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .media-line { margin: 6px 0 0; color: var(--muted); }
@@ -769,14 +803,14 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
    ============================================================ */
 .contact {
   position: relative;
-  min-height: 90vh;
-  min-height: 90svh;
+  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 22px;
-  padding: 120px var(--margin) 96px;
+  padding: calc(var(--bar-h) + 40px) var(--margin);   /* even above and below: the block sits in the middle of the screen, clear of the header and the waveform */
   text-align: center;
   background: radial-gradient(ellipse 60% 60% at 50% 46%, #2a1418 0%, var(--ground) 72%);
   scroll-margin-top: var(--bar-h);
