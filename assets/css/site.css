@@ -414,6 +414,8 @@ html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters
   opacity: 0;
 }
 .is-split.is-playing::after { animation: playhead 1.6s var(--ease) 0.35s; }
+/* The smaller numbered section titles get more room under them. */
+body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .is-split::after { bottom: -14px; height: 2px; }
 @keyframes playhead {
   0%   { transform: scaleX(0); opacity: 1; }
   60%  { transform: scaleX(1); opacity: 1; }
