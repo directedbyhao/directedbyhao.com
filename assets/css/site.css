@@ -251,7 +251,7 @@ img { display: block; max-width: 100%; }
 .door::after {
   content: "";
   position: absolute;
-  inset: calc(var(--frame, 0px) + var(--top, 0px) + 16px) calc(var(--r, 0px) + 16px) calc(var(--frame, 0px) + 16px) calc(var(--l, 0px) + 16px);
+  inset: 16px;
   z-index: 3;
   opacity: 0;
   transition: opacity 0.3s;
@@ -272,10 +272,11 @@ img { display: block; max-width: 100%; }
 .door:hover .door-photo, .door:focus-visible .door-photo { filter: none; }
 .door:hover::after, .door:focus-visible::after { opacity: 1; }
 
-/* Live: the doors lie over the photo and start invisible, so the first
-   screen is the photo alone. As --p grows the name lifts away, a frame of
-   the page's ground opens between the doors (each door's ::before), and
-   each door's own photo fades in over the hero. */
+/* Live: the first screen is the photo alone. As --p grows the name lifts
+   away while the camera pushes into the photo and it dims; then the three
+   doors rise into the frame one after another, each a solid card that
+   tilts up from flat as it comes, so a door's photo, edges and button
+   always arrive together. --d is how far one door has come (0 to 1). */
 .hero--live { height: 300vh; height: 300svh; }
 .hero--live .hero-stage {
   position: sticky;
@@ -283,27 +284,32 @@ img { display: block; max-width: 100%; }
   height: 100vh;
   height: 100svh;
   min-height: 0;
-  --fill: clamp(0, (var(--p, 0) - 0.3) / 0.45, 1);
-  --split: var(--fill);   /* the lines between the doors open with the photos, not before */
+  --dim: clamp(0, (var(--p, 0) - 0.1) / 0.4, 1);
 }
 .hero--live .hero-text { margin: auto 0; padding-top: var(--bar-h); }   /* centred in the window, below the header */
 .hero--live .hero-text { opacity: calc(1 - var(--p, 0) * 3.5); transform: translateY(calc(var(--p, 0) * -80px)); }
-.hero--live .doors { position: absolute; inset: 0; height: auto; margin: 0; padding: 0; gap: 0; }
-.hero--live .door { --frame: calc(var(--split) * 6px); --top: calc(var(--split) * var(--bar-h)); --l: var(--frame); --r: var(--frame); }   /* the frame clears the header */
-.hero--live .door:first-child { --l: calc(var(--split) * var(--edge)); }
-.hero--live .door:last-child { --r: calc(var(--split) * var(--edge)); }
-.hero--live .door::before {
-  content: "";
+.hero--live .hero-photos { transform: scale(calc(1 + var(--p, 0) * 0.18)); filter: brightness(calc(1 - var(--dim) * 0.75)) blur(calc(var(--dim) * 6px)); }
+.hero--live .doors {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  box-shadow: inset 0 0 0 var(--frame) var(--ground), inset 0 var(--top) 0 0 var(--ground), inset var(--l) 0 0 0 var(--ground), inset calc(-1 * var(--r)) 0 0 0 var(--ground);
-  pointer-events: none;
+  inset: calc(var(--bar-h) + 12px) var(--edge) var(--edge);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  gap: 12px;
+  perspective: 1400px;
 }
-/* Each door's photo wipes up over the hero instead of fading, so the two
-   photos never show through each other. */
-.hero--live .door-photo { clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0); }
-.hero--live .door-label { opacity: calc((var(--fill) - 0.8) * 5); transition: none; }   /* the buttons come last, once the photos are in; .btn's own fade would flash them on load */   /* .btn fades its opacity, which would show the labels for a moment on load */
+.hero--live .door {
+  --d: clamp(0, (var(--p, 0) - var(--start)) / 0.32, 1);
+  --start: 0.28;
+  border-radius: 6px;
+  transform-origin: 50% 100%;
+  transform: translateY(calc((1 - var(--d)) * 105vh)) rotateX(calc((1 - var(--d)) * 38deg)) scale(calc(0.9 + var(--d) * 0.1));
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+  will-change: transform;
+}
+.hero--live .door:nth-child(2) { --start: 0.36; }
+.hero--live .door:nth-child(3) { --start: 0.44; }
+.hero--live .door-label { transition: none; }   /* .btn's own opacity fade would flash on load */
 .hero--live:not(.is-split) .doors { pointer-events: none; }
 .hero--live .viewfinder { opacity: calc(1 - var(--p, 0) * 3.5); }
 /* Until site.js picks live or plain, the doors wait, so they never flash over the photo. */

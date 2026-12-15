@@ -132,8 +132,8 @@
   /* ---------- home: the hero splits into three doors ----------
      The hero is a tall section whose stage sticks to the window. Scrolling
      through it sets --p from 0 to 1 on the stage; the stylesheet turns
-     that into the name fading out, the gaps opening between the doors and
-     each door's photo fading in. Phones and desktops alike; reduced motion
+     that into the name fading out, the photo pushing in and dimming, and
+     the doors rising into place one after another. Phones and desktops alike; reduced motion
      and no scripts keep the plain layout, the doors under the photo. */
 
   function splitHeroIntoDoors() {
@@ -148,7 +148,7 @@
       var travel = hero.offsetHeight - window.innerHeight;
       var p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
       stage.style.setProperty('--p', p.toFixed(3));
-      hero.classList.toggle('is-split', p > 0.5);   // doors take clicks only once they show
+      hero.classList.toggle('is-split', p > 0.6);   // doors take clicks once they have risen into place
     }
     window.addEventListener('scroll', function () {
       if (queued) return;
