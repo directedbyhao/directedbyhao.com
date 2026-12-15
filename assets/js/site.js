@@ -336,18 +336,39 @@
     whenFirstSeen(blocks, 0.15, function (block) { block.classList.add('is-in'); });
   }
 
-  /* ---------- titles: a camera move as each one arrives ----------
+  /* ---------- titles: each page has its own move ----------
      Each title's letters become spans (the heading keeps its words for
-     screen readers through aria-label); the moves focus, roll and type take
-     turns down the page, and the stylesheet plays the one named in
-     data-move once the title is first on screen. */
+     screen readers through aria-label). The page's <body data-title-move>
+     names its move, which plays once a title is first on screen:
+       type   home    typed out behind a blinking cursor, like a title card
+       focus  Work    a rack focus, each letter pulling from blur to sharp
+       pop    UGC     letters pop up like captions on a vertical video
+       flip   Travel  a departure board: each letter flaps through the
+                      alphabet before landing
+     The stylesheet owns type, focus and pop; flip is run here. */
 
-  var TITLE_MOVES = ['focus', 'roll', 'type'];
+  var FLIP_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var FLIP_TICK_MS = 55;
+
+  function flipBoard(title) {
+    title.querySelectorAll('.title-letter').forEach(function (letter, index) {
+      var final = letter.textContent;
+      var flips = 5 + index * 2;     // later letters keep flapping a little longer
+      var count = 0;
+      var timer = setInterval(function () {
+        count += 1;
+        letter.textContent = count >= flips ? final : FLIP_CHARACTERS[Math.floor(Math.random() * FLIP_CHARACTERS.length)];
+        letter.animate([{ transform: 'rotateX(80deg)' }, { transform: 'rotateX(0deg)' }], { duration: FLIP_TICK_MS, easing: 'ease-out' });
+        if (count >= flips) clearInterval(timer);
+      }, FLIP_TICK_MS);
+    });
+  }
 
   function playTitles() {
+    var move = document.body.dataset.titleMove;
     var titles = Array.prototype.slice.call(document.querySelectorAll('.chapter-title, .contact-title'));
-    if (reducedMotion) return;
-    titles.forEach(function (title, index) {
+    if (reducedMotion || !move) return;
+    titles.forEach(function (title) {
       var text = title.textContent.trim();
       title.setAttribute('aria-label', text);
       title.textContent = '';
@@ -366,10 +387,13 @@
         });
         title.appendChild(wordSpan);
       });
-      title.dataset.move = TITLE_MOVES[index % TITLE_MOVES.length];
+      title.dataset.move = move;
       title.classList.add('is-split');
     });
-    whenFirstSeen(titles, 0.6, function (title) { title.classList.add('is-playing'); });
+    whenFirstSeen(titles, 0.6, function (title) {
+      title.classList.add('is-playing');
+      if (move === 'flip') flipBoard(title);
+    });
   }
 
   /* ---------- home: the viewfinder's timecode ----------

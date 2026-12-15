@@ -333,32 +333,18 @@ html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
   text-transform: uppercase;
 }
 
-/* ---- Titles: each one arrives with a camera move (site.js, playTitles) ----
-   The letters are split into spans; three moves take turns down the page:
-   focus  — a rack focus, each letter pulling from a blur into sharpness
-   roll   — the letters roll up into frame like a slate's numbers
-   type   — typed out behind a blinking cursor, like a title card
-   Then a red playhead line runs under the title once. */
+/* ---- Titles: each page has its own move (site.js, playTitles) ----
+   type (home), focus (Work), pop (UGC), flip (Travel); then a red playhead
+   line runs under the title once. */
 .chapter-title.is-split, .contact-title.is-split { position: relative; width: fit-content; max-width: 100%; }
 .contact-title.is-split { margin-inline: auto; }
 .title-word { display: inline-block; white-space: nowrap; }
 .title-letter { display: inline-block; }
 html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters do the arriving */
-.is-split[data-move="roll"] .title-word { overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; }
 
-.is-split[data-move="focus"] .title-letter { opacity: 0; filter: blur(14px); transform: scale(1.35); }
-.is-split[data-move="roll"] .title-letter { transform: translateY(110%); }
+/* type: typed out behind a blinking red cursor */
 .is-split[data-move="type"] .title-letter { opacity: 0; }
-
-.is-split.is-playing .title-letter {
-  opacity: 1;
-  filter: none;
-  transform: none;
-  transition: opacity 0.5s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease);
-  transition-delay: calc(var(--i) * 45ms);
-}
-.is-split[data-move="roll"].is-playing .title-letter { transition-duration: 0.6s; transition-delay: calc(var(--i) * 35ms); transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
-.is-split[data-move="type"].is-playing .title-letter { transition: opacity 0s calc(var(--i) * 70ms); }
+.is-split[data-move="type"].is-playing .title-letter { opacity: 1; transition: opacity 0s calc(var(--i) * 70ms); }
 .is-split[data-move="type"]::before {
   content: "";
   position: absolute;
@@ -371,6 +357,40 @@ html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters
 }
 .is-split[data-move="type"].is-playing::before { animation: cursor-blink 0.5s steps(1) 8; }
 @keyframes cursor-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* focus: a rack focus, letter by letter */
+.is-split[data-move="focus"] .title-letter { opacity: 0; filter: blur(14px); transform: scale(1.35); }
+.is-split[data-move="focus"].is-playing .title-letter {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity 0.5s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+/* pop: captions on a vertical video, each letter bouncing up with a tilt */
+.is-split[data-move="pop"] .title-letter { opacity: 0; transform: translateY(0.6em) scale(0.3) rotate(-14deg); }
+.is-split[data-move="pop"] .title-letter:nth-child(even) { transform: translateY(0.6em) scale(0.3) rotate(14deg); }
+.is-split[data-move="pop"].is-playing .title-letter { animation: caption-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(var(--i) * 55ms); }
+@keyframes caption-pop {
+  0%   { opacity: 0; transform: translateY(0.6em) scale(0.3) rotate(-14deg); }
+  60%  { opacity: 1; color: var(--record); }
+  100% { opacity: 1; transform: none; color: inherit; }
+}
+
+/* flip: a departure board. Each letter sits on its own tile; site.js
+   flaps it through the alphabet. */
+.is-split[data-move="flip"] { letter-spacing: 0.02em; }
+.is-split[data-move="flip"] .title-letter {
+  min-width: 0.78em;
+  margin: 0 0.04em;
+  padding: 0.06em 0.06em 0.02em;
+  border-radius: 0.08em;
+  text-align: center;
+  background: linear-gradient(180deg, #1d1f26 0 49%, #0b0c10 49% 51%, #16171c 51%);
+  box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.06);
+  transform-origin: 50% 50%;
+}
 
 /* The playhead: a red line that runs under the title, then fades. */
 .is-split::after {
@@ -980,7 +1000,7 @@ body.modal-lock { overflow: hidden; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
   .record-button::after, .status-dot, .vf-rec::before, html.js body > main, html.js .site-header { animation: none; }
-  .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
+  .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; animation: none !important; }
   .is-split::before, .is-split::after { display: none; }
   .hero-photo { transition: none; }
 }
