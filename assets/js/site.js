@@ -20,8 +20,6 @@
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var PHOTO_TURN_MS = 5000;   // how long each photo stays on the camera's screen, its backdrop and the postcard
-
   /* ---------- footer year ---------- */
 
   function fillCopyrightYear() {
@@ -30,44 +28,78 @@
     });
   }
 
-  /* ---------- the opening's backdrop: the screen's photo, blurred ----------
-     A copy of the photos on the camera's screen fills the opening behind
-     everything, so the screen's list in index.html is the only one to edit.
-     Without scripts the opening keeps its plain ground. */
+  /* ---------- home: the hero splits into three doors ----------
+     The hero is a tall section whose stage sticks to the window. Scrolling
+     through it sets --p from 0 to 1 on the stage; the stylesheet turns
+     that into the name fading out, the gaps opening between the doors and
+     each door's photo fading in. Phones and desktops alike; reduced motion
+     and no scripts keep the plain layout, the doors under the photo. */
 
-  function mirrorScreenPhotosIntoBackdrop() {
-    var screen = document.querySelector('.camera-screen');
-    var stage = document.querySelector('.opening-stage');
-    if (!screen || !stage) return;
-    var backdrop = document.createElement('div');
-    backdrop.className = 'opening-backdrop';
-    backdrop.setAttribute('aria-hidden', 'true');
-    screen.querySelectorAll('.slide').forEach(function (photo) { backdrop.appendChild(photo.cloneNode()); });
-    stage.insertBefore(backdrop, stage.firstChild);
+  function splitHeroIntoDoors() {
+    var hero = document.querySelector('.hero');
+    if (!hero || reducedMotion) return;
+    var stage = hero.querySelector('.hero-stage');
+    hero.classList.add('hero--live');
+    var queued = false;
+    function update() {
+      queued = false;
+      var travel = hero.offsetHeight - window.innerHeight;
+      var p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
+      stage.style.setProperty('--p', p.toFixed(3));
+      hero.classList.toggle('is-split', p > 0.5);   // doors take clicks only once they show
+    }
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(update);
+    }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 
-  /* ---------- photos taking turns: the camera's screen, its backdrop, the postcard ----------
-     Every PHOTO_TURN_MS the next .slide in each frame takes over, all on one
-     clock so the screen and its backdrop change together; the stylesheet
-     owns the cross-fade. A frame's .stamp shows the current photo's
-     data-place. A frame with one photo never changes. */
+  /* ---------- Travel: a pin on the map for every place ----------
+     The map image is the Robinson projection of the whole world, centred
+     on 10°E and cropped above Antarctica (Wikimedia's BlankMap-World). A
+     latitude and longitude convert to a position on it with the standard
+     Robinson table, as a fraction of the image, so pins stay put at any
+     size. Each pin is a link to its place further down the page. */
 
-  function rotatePhotos() {
-    var frames = Array.prototype.map.call(document.querySelectorAll('.camera-screen, .opening-backdrop, .postcard'), function (frame) {
-      return { photos: frame.querySelectorAll('.slide'), stamp: frame.querySelector('.stamp'), activeIndex: 0 };
+  var MAP_CENTRAL_MERIDIAN = 10;
+  var ROBINSON_HEIGHT_TO_WIDTH = 1218 / 2400;   // the full map, before the crop
+  var ROBINSON_LENGTH = [1.0000, 0.9986, 0.9954, 0.9900, 0.9822, 0.9730, 0.9600, 0.9427, 0.9216,
+                         0.8962, 0.8679, 0.8350, 0.7986, 0.7597, 0.7186, 0.6732, 0.6213, 0.5722, 0.4958];
+  var ROBINSON_HEIGHT = [0.0000, 0.0620, 0.1240, 0.1860, 0.2480, 0.3100, 0.3720, 0.4340, 0.4958,
+                         0.5571, 0.6176, 0.6769, 0.7346, 0.7903, 0.8435, 0.8936, 0.9394, 0.9761, 1.0000];
+
+  function robinsonPoint(latitude, longitude) {
+    var north = Math.abs(latitude);
+    var row = Math.min(Math.floor(north / 5), 17);
+    var between = (north - row * 5) / 5;
+    var length = ROBINSON_LENGTH[row] + (ROBINSON_LENGTH[row + 1] - ROBINSON_LENGTH[row]) * between;
+    var height = ROBINSON_HEIGHT[row] + (ROBINSON_HEIGHT[row + 1] - ROBINSON_HEIGHT[row]) * between;
+    var east = longitude - MAP_CENTRAL_MERIDIAN;
+    if (east < -180) east += 360;          // the far Pacific wraps to the right edge
+    return { x: 0.5 + (east / 180) * 0.5 * length, y: 0.5 - (latitude < 0 ? -height : height) * 0.5 };
+  }
+
+  function pinPlacesOnMap() {
+    var map = document.querySelector('.map');
+    if (!map) return;
+    var world = map.querySelector('.map-world');
+    var yStretch = ROBINSON_HEIGHT_TO_WIDTH / (world.getAttribute('height') / world.getAttribute('width'));
+    document.querySelectorAll('.place[id]').forEach(function (place) {
+      var point = robinsonPoint(parseFloat(place.dataset.lat), parseFloat(place.dataset.lon));
+      var pin = document.createElement('a');
+      pin.className = 'pin';
+      pin.href = '#' + place.id;
+      pin.style.left = (point.x * 100).toFixed(2) + '%';
+      pin.style.top = (point.y * yStretch * 100).toFixed(2) + '%';
+      var name = document.createElement('span');
+      name.className = 'pin-name';
+      name.textContent = place.querySelector('.place-name').textContent;
+      pin.appendChild(name);
+      map.appendChild(pin);
     });
-    function showPlace(frame) {
-      if (frame.stamp) frame.stamp.textContent = frame.photos[frame.activeIndex].dataset.place;
-    }
-    function advance(frame) {
-      if (frame.photos.length < 2) return;
-      frame.photos[frame.activeIndex].classList.remove('is-active');
-      frame.activeIndex = (frame.activeIndex + 1) % frame.photos.length;
-      frame.photos[frame.activeIndex].classList.add('is-active');
-      showPlace(frame);
-    }
-    frames.forEach(showPlace);
-    setInterval(function () { frames.forEach(advance); }, PHOTO_TURN_MS);
   }
 
   /* ---------- full-screen dialog: the résumé ----------
@@ -196,8 +228,8 @@
   /* ---------- start everything ---------- */
 
   fillCopyrightYear();
-  mirrorScreenPhotosIntoBackdrop();
-  rotatePhotos();
+  splitHeroIntoDoors();
+  pinPlacesOnMap();
   openResumeOnClick();
   deterVideoSaving();
   revealOnArrival();
@@ -227,11 +259,6 @@ if (document.getElementById('contact-modal'))
     var formError = document.getElementById('cf-error');
     var lastFocused = null;
 
-    // A send holds the modal open so the request cannot be orphaned midway.
-    // The timeout is what guarantees that hold always ends: without it a
-    // stalled network would trap the visitor in a box they cannot dismiss.
-    var SEND_TIMEOUT_MS = 15000;
-    var AUTO_CLOSE_MS = 2500;
     var sending = false;
     var autoClose = null;
 
@@ -327,8 +354,8 @@ if (document.getElementById('contact-modal'))
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) {
         showError('cf-email', 'That email doesn\u2019t look right.');
       }
-      if (entry.message.length < 10) {
-        showError('cf-message', 'A sentence or two, please.');
+      if (!entry.message) {
+        showError('cf-message', 'Please add a message.');
       }
       var firstBad = box.querySelector('[aria-invalid]');
       if (firstBad) firstBad.focus();
@@ -344,26 +371,6 @@ if (document.getElementById('contact-modal'))
       closeButton.disabled = value;
     }
 
-    function showSuccess() {
-      head.hidden = true;
-      form.hidden = true;
-      success.hidden = false;
-      box.setAttribute('aria-labelledby', 'contact-success-title');
-      // Release the hold before scheduling the close, or closeModal bails.
-      setSending(false);
-      success.querySelector('button').focus();
-      autoClose = setTimeout(closeModal, AUTO_CLOSE_MS);
-    }
-
-    function showFailure() {
-      // Nothing was delivered, so keep the typed message on screen and
-      // point at the email link already sitting below the button.
-      setSending(false);
-      formError.textContent =
-        'That didn\u2019t go through. Please try again, or use the email link below.';
-      submit.focus();
-    }
-
     form.addEventListener('submit', function (event) {
       event.preventDefault();
 
@@ -375,31 +382,16 @@ if (document.getElementById('contact-modal'))
       };
       if (!validate(entry)) return;
 
-      entry._subject = entry.topic + ' \u2014 ' + entry.name;
-      entry._gotcha  = form.querySelector('.hp').value;
-
-      setSending(true);
-
-      var abort = new AbortController();
-      var expiry = setTimeout(function () { abort.abort(); }, SEND_TIMEOUT_MS);
-
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify(entry),
-        signal: abort.signal,
-        // Lets the request finish even if the visitor closes the tab first.
-        keepalive: true
-      })
-        .then(function (response) {
-          clearTimeout(expiry);
-          if (!response.ok) throw new Error(response.status);
-          showSuccess();
-        })
-        .catch(function () {
-          clearTimeout(expiry);
-          showFailure();
-        });
+      // A plain form post, not fetch: Formspree refuses fetch while the form
+      // has reCAPTCHA on, but a post goes through its captcha page and sends.
+      var subject = document.createElement('input');
+      subject.type = 'hidden';
+      subject.name = '_subject';
+      subject.value = entry.topic + ' \u2014 ' + entry.name;
+      form.appendChild(subject);
+      form.method = 'POST';
+      form.action = ENDPOINT;
+      form.submit();
     });
   })();
   

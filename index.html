@@ -30,15 +30,14 @@
 
 <body>
 
-  <!-- Pinned bar. Solid at the top of the page, translucent once scrolled.
-       The tabs jump to the sections below; the one on screen is underlined. -->
+  <!-- Pinned bar, the same four tabs on every page. Transparent at the top
+       of the page, translucent once scrolled. -->
   <header class="site-header">
-    <a class="brand" href="#top">directedbyhao</a>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#work">Work</a>
-      <a href="#services">Services</a>
-      <a href="#road">Off the road</a>
-      <a href="#about">About</a>
+    <a class="brand" href="index.html">directedbyhao</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="work.html">Work</a>
+      <a href="ugc.html">UGC</a>
+      <a href="travel.html">Travel</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
@@ -46,176 +45,38 @@
   <main>
 
     <!-- ============================================================
-         OPENING
-         Hao's camera with his photos on its screen. On a wide screen it
-         turns around in 3D as you scroll and the view pushes into its
-         screen (assets/js/camera.js); everywhere else it is a still.
-         EDIT ME: the name, the line under it and the pitch.
+         HERO, THEN THE THREE DOORS
+         One photo fills the window with the name across the sky. Scrolling
+         splits it into three doors, Work, UGC and Travel, each fading into
+         its own photo (assets/js/site.js, splitHeroIntoDoors). Pointing at a
+         door widens it and frames it with viewfinder corners. Without
+         scripts, or with reduced motion, the doors sit under the photo.
+         EDIT ME: the hero photo, the name, the line under it, the pitch,
+         and each door's photo (stand-ins for now; see
+         assets/images/README.md).
          ============================================================ -->
-    <section id="top" class="opening">
-      <div class="opening-stage">
-        <div class="opening-camera">
-          <!-- Wide screens show the camera from the front, as the 3D camera
-               starts; phones show its back with the photos on its screen.
-               The media query here and the one hiding .camera-screen in
-               site.css must match. -->
-          <picture>
-            <source media="(min-width: 861px)" srcset="assets/images/camera/a7iii-front.webp" width="1600" height="1200" />
-            <img class="camera-still" src="assets/images/camera/a7iii-back.webp" alt="Hao's camera" width="1907" height="1330" fetchpriority="high" />
-          </picture>
-
-          <!-- ---- PHOTOS ON THE CAMERA'S SCREEN -------------------------
-               EDIT ME: each <img> is one photo; two or more take turns.
-               Upload to assets/images/hero/ and copy a line; the first one is
-               the photo the browser fetches first, the rest wait.
-               See assets/images/README.md.
-               ------------------------------------------------------------- -->
-          <div class="camera-screen" aria-hidden="true">
-            <img class="slide is-active" src="assets/images/hero/jeju-coast-at-dusk.jpg" alt="" />
-            <img class="slide" src="assets/images/hero/kyoto-temple-terrace.jpg" alt="" fetchpriority="low" />
-            <img class="slide" src="assets/images/hero/sunset-over-the-sandbar.jpg" alt="" fetchpriority="low" />
-            <img class="slide" src="assets/images/hero/skyline.jpg" alt="" fetchpriority="low" />
-            <span class="screen-rec mono">REC</span>
-          </div>
+    <section id="top" class="hero">
+      <div class="hero-stage">
+        <img class="hero-photo" src="assets/images/hero/skyline.jpg" alt="" width="1600" height="1000" fetchpriority="high" />
+        <div class="hero-text">
+          <h1 class="hero-name">Hao Bui</h1>
+          <p class="hero-role mono">Filmmaker &amp; editor · Boston</p>
+          <p class="hero-pitch">Brand films, promos, events and social content, planned, shot, cut and colored by one person.</p>
         </div>
-
-        <div class="opening-text">
-          <h1 class="opening-name">Hao Bui</h1>
-          <p class="opening-role mono">Filmmaker &amp; editor · Boston</p>
-          <p class="opening-pitch">Brand films, promos, events and social content, planned, shot, cut and colored by one person.</p>
-          <p class="opening-actions">
-            <a class="btn btn-solid" href="#work">See the work</a>
-            <a class="btn btn-record" href="#contact" data-contact-open>Start a project</a>
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         WORK
-         Client films, each one as if played back on the camera: the
-         player, then the title, a client · kind · date line, the credits
-         and a short note. Newest first. The films live in assets/video/
-         and download only when played.
-         EDIT ME: to add a film copy a whole <article class="film">. Give it
-         an id (the film's name, lowercase, words joined with -) so a service
-         can link to it. Add film--tall for a portrait film.
-         See the README's "Add a film to Work" for sizes.
-         ============================================================ -->
-    <section id="work" class="chapter">
-      <h2 class="chapter-title" data-reveal>Work</h2>
-
-      <article class="film" id="pichanny-som" data-reveal>
-        <div class="film-frame">
-          <video class="film-video" controls controlslist="nodownload" playsinline preload="none" poster="assets/images/work/pichanny-som.jpg" src="assets/video/pichanny-som-audition-tape.mp4" width="1280" height="720"></video>
-        </div>
-        <div class="film-text">
-          <h3 class="film-title">Pichanny Som</h3>
-          <p class="film-meta mono">Sports audition tape · September 2026</p>
-          <p class="film-credits">Production, direction, edit</p>
-          <p class="film-note">An audition tape built to demonstrate athletic range across four sports for a commercial casting. Opens with an introduction to camera, then moves through soccer, basketball, tennis and volleyball, all captured in a single two-hour session. Cut so each sport reads clearly and quickly, since casting reviews these at speed.</p>
-        </div>
-      </article>
-
-      <article class="film" id="vierra-digital" data-reveal>
-        <div class="film-frame">
-          <video class="film-video" controls controlslist="nodownload" playsinline preload="none" poster="assets/images/work/vierra-digital.jpg" src="assets/video/vierra-digital-overview.mp4" width="1280" height="720"></video>
-        </div>
-        <div class="film-text">
-          <h3 class="film-title"><img class="film-mark" src="assets/images/work/vierra-logo.png" alt="" width="476" height="197" />Vierra Digital</h3>
-          <p class="film-meta mono">Corporate overview film · August 2026</p>
-          <p class="film-credits">Production, lighting, motion graphics, edit</p>
-          <p class="film-note">A two and a half minute overview film introducing Vierra Digital's services to prospective clients. Produced as a single-camera interview with a controlled lighting setup. Custom motion graphics run throughout, visualizing each service as it is described rather than leaving it to voiceover alone. Post production and color in DaVinci Resolve.</p>
-        </div>
-      </article>
-
-      <article class="film film--tall" id="rolling-loud" data-reveal>
-        <div class="film-frame">
-          <video class="film-video" controls controlslist="nodownload" playsinline preload="none" poster="assets/images/work/rolling-loud.jpg" src="assets/video/rolling-loud-apparel-campaign.mp4" width="1080" height="1920"></video>
-        </div>
-        <div class="film-text">
-          <h3 class="film-title">Apparel campaign</h3>
-          <p class="film-meta mono">Rolling Loud, Miami · Mar 2026</p>
-          <p class="film-credits">Edit: Hao Bui · Client under NDA</p>
-        </div>
-      </article>
-    </section>
-
-    <!-- ============================================================
-         SERVICES
-         What a client can hire Hao for, set out like the camera's menu.
-         EDIT ME: one <li> per service: a three-letter code, the name, one
-         line, and a link to the film in WORK that shows it (its id after
-         the #). A service with no film yet leaves the link out.
-         ============================================================ -->
-    <section id="services" class="chapter">
-      <h2 class="chapter-title" data-reveal>Services</h2>
-      <ol class="services" data-reveal>
-        <li class="service">
-          <span class="service-code mono">BRD</span>
-          <div class="service-text">
-            <h3 class="service-name">Brand &amp; promo films</h3>
-            <p class="service-line">Short films that show what a business does, from the plan to the final color.</p>
-            <a class="service-example" href="#vierra-digital">Watch Vierra Digital</a>
-          </div>
-        </li>
-        <li class="service">
-          <span class="service-code mono">INT</span>
-          <div class="service-text">
-            <h3 class="service-name">Interviews &amp; company overviews</h3>
-            <p class="service-line">A lit, single-camera interview with motion graphics that show what is being said.</p>
-            <a class="service-example" href="#vierra-digital">Watch Vierra Digital</a>
-          </div>
-        </li>
-        <li class="service">
-          <span class="service-code mono">SOC</span>
-          <div class="service-text">
-            <h3 class="service-name">Social &amp; vertical cuts</h3>
-            <p class="service-line">Vertical edits for Reels, TikTok and Shorts.</p>
-            <a class="service-example" href="#rolling-loud">Watch the apparel campaign</a>
-          </div>
-        </li>
-        <li class="service">
-          <span class="service-code mono">EVT</span>
-          <div class="service-text">
-            <h3 class="service-name">Event coverage</h3>
-            <p class="service-line">Recaps of concerts, nights out and events.</p>
-          </div>
-        </li>
-        <li class="service">
-          <span class="service-code mono">CST</span>
-          <div class="service-text">
-            <h3 class="service-name">Casting &amp; audition tapes</h3>
-            <p class="service-line">Tapes cut to read clearly and quickly, the way casting reviews them.</p>
-            <a class="service-example" href="#pichanny-som">Watch Pichanny Som</a>
-          </div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ============================================================
-         OFF THE ROAD
-         A postcard from his trips that opens the Off the road page.
-         EDIT ME: the line under the title, and the photos: each <img> is
-         one, taken from assets/images/places/, with data-place naming
-         where it was shot (the stamp in the corner shows it). Two or more
-         take turns.
-         ============================================================ -->
-    <section id="road" class="chapter">
-      <div class="road-postcard" data-reveal>
-        <div class="postcard">
-          <img class="slide is-active" src="assets/images/places/jeju/jeju-coast-at-dusk.jpg" alt="Jeju coast at dusk" data-place="Jeju" width="1200" height="675" loading="lazy" />
-          <img class="slide" src="assets/images/places/seoul/seoul-cherry-blossoms-at-night.jpg" alt="Cherry blossoms at night in Seoul" data-place="Seoul" width="900" height="1200" loading="lazy" />
-          <img class="slide" src="assets/images/places/osaka/osaka-dotonbori-at-night.jpg" alt="Dotonbori at night in Osaka" data-place="Osaka" width="1200" height="800" loading="lazy" />
-          <img class="slide" src="assets/images/places/bay-area/san-francisco-golden-gate.jpg" alt="The Golden Gate Bridge" data-place="Bay Area" width="900" height="1200" loading="lazy" />
-          <img class="slide" src="assets/images/places/denver/denver-red-rocks.jpg" alt="Red Rocks Amphitheatre near Denver" data-place="Denver" width="900" height="1200" loading="lazy" />
-          <span class="stamp mono" aria-hidden="true">Jeju</span>
-        </div>
-        <div>
-          <h2 class="chapter-title">Off the road</h2>
-          <p class="road-line">Between client work, the trips: the places, the photos and the vlogs.</p>
-          <p class="road-open"><a class="btn" href="off-the-road.html">Open Off the road</a></p>
-        </div>
+        <nav class="doors" aria-label="Choose a door">
+          <a class="door" href="work.html">
+            <img class="door-photo" src="assets/images/work/vierra-digital.jpg" alt="" width="1200" height="675" loading="lazy" />
+            <span class="btn door-label">Work</span>
+          </a>
+          <a class="door" href="ugc.html">
+            <img class="door-photo" src="assets/images/work/rolling-loud.jpg" alt="" width="675" height="1200" loading="lazy" />
+            <span class="btn door-label">UGC</span>
+          </a>
+          <a class="door" href="travel.html">
+            <img class="door-photo" src="assets/images/places/jeju/jeju-coast-at-dusk.jpg" alt="" width="1200" height="675" loading="lazy" />
+            <span class="btn door-label">Travel</span>
+          </a>
+        </nav>
       </div>
     </section>
 
@@ -378,7 +239,6 @@
   </div>
 
   <script src="assets/js/site.js"></script>
-  <script type="module" src="assets/js/camera.js"></script>
 
 </body>
 </html>

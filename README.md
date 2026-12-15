@@ -12,17 +12,14 @@ automatically within a minute or two.
 
 | Path | What it is |
 | ---- | ---------- |
-| `index.html` | The home page, built around Hao's camera: the opening (his photos on its screen), Work, Services, Off the road (a postcard that opens the Off the road page), About (with the résumé pop-up), Contact. |
-| `off-the-road.html` | Off the road: every place Hao has filmed, each with its photos and vlogs, then Elsewhere for the ones without a pin. |
+| `index.html` | The home page: one full-screen photo with the name across it, which splits into three doors (Work, UGC, Travel) as you scroll, then About (with the résumé pop-up) and Contact. |
+| `work.html` | Work: the client films, the clients, the services, behind the scenes, and how Hao edits. |
+| `ugc.html` | UGC: a grid of Hao's vertical UGC videos (empty until they are in). |
+| `travel.html` | Travel (was Off the road): a map with a pin per place, every place with its photos and vlogs, then Elsewhere for the ones without a pin. |
 | `404.html` | What GitHub shows for a missing address. |
 | `assets/css/site.css` | All the styling (colors, fonts, layout). |
-| `assets/js/site.js` | The motion: the photos on the camera's screen, the arrival fades, the header, the résumé pop-up, the contact form. |
-| `assets/js/camera.js` | The opening's 3D camera on wide screens: it turns around as you scroll and pushes into its screen. Phones, reduced motion and browsers without WebGL keep the still. |
-| `assets/js/camera-scene.js` | The camera as a 3D scene: the model, the studio light, the screen. Shared by `camera.js` and the stills tool. |
-| `assets/vendor/three.module.min.js` | three.js r160, the 3D library, kept here so the site loads nothing from other websites. |
-| `assets/models/a7iii.glb` | The camera model: a free Sony a7 III from Sketchfab, with 2K textures. |
-| `tools/camera-stills.html` | Renders the opening's two stills from the 3D scene; see `assets/images/README.md`. Not linked from the site. |
-| `assets/images/` | One folder per section: `hero/` (the photos on the camera's screen), `camera/` (the camera itself), `work/`, `about/`, and `places/` (a folder per place on Off the road, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
+| `assets/js/site.js` | The motion: the hero splitting into the doors, the map's pins, the arrival fades, the header, the résumé pop-up, the contact form. |
+| `assets/images/` | One folder per section: `hero/` (the home page photo), `work/`, `about/`, and `places/` (the world map, a folder per place on Travel, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
 | `assets/resume/` | `hao-bui.pdf`. Replace the file to update the Résumé pop-up. |
 | `assets/video/` | The Work section's films: H.264 MP4s under about 30 MB each, downloaded only when played. |
 | `robots.txt` | Lets search engines index everything. |
@@ -79,8 +76,10 @@ the file itself is still public at its address, like every file on this site.
 the film in Work that shows it (`#` and the film's `id`). A service with no film
 yet leaves the link out.
 
-**Add a place to Off the road** — In `off-the-road.html`, find the `PLACES`
-section and copy one whole `<li class="place"> … </li>` block. The list runs in
+**Add a place to Travel** — In `travel.html`, find the `PLACES`
+section and copy one whole `<li class="place"> … </li>` block, and give it a
+new `id` (the place's name, lowercase, words joined with -); its pin on the map
+links to that id. The list runs in
 the order the route visits the places, so put the new one where it belongs on
 the trip. Set `data-lat` and `data-lon` (decimal degrees; south and west are
 negative — Boston is `42.36`, `-71.06`) and `data-country`, spelled the same
@@ -97,20 +96,14 @@ when there is one (`kyoto-temple-terrace.jpg`). Something with no place goes
 in the `ELSEWHERE` list the same way, newest first, its photo in
 `assets/images/places/elsewhere/`.
 
-**Change the tabs** — The header bar in each page has one link per section;
-on the home page each points at the section's `id`, and Off the road links back
-to them as `index.html#id`. Change both pages together.
+**Change the tabs** — The header bar in each page has the same four links:
+Work, UGC, Travel and Contact. Change all four pages together.
 
 **Change your name, the pitch or the contact headline** — The name is the
-`<h1>` in the opening, with the role line and the pitch under it; the contact
+`<h1>` in the hero, with the role line and the pitch under it; the contact
 headline is the `<h2>` in the footer.
 
-**Change the photos on the camera's screen** — See `assets/images/README.md`.
-
-**Change the Off the road postcard** — In the `OFF THE ROAD` section of
-`index.html`, each `<img class="slide">` is one photo, borrowed from
-`assets/images/places/`; its `data-place` is the place stamped in the corner.
-Copy a line to add one; the photos take turns every five seconds.
+**Change the hero or a door's photo** — See `assets/images/README.md`.
 
 **Update the résumé** — Replace `assets/resume/hao-bui.pdf` with the new file, same
 name; its address is `directedbyhao.com/assets/resume/hao-bui.pdf`. The Résumé button in About opens it in a pop-up with a download link.
@@ -131,13 +124,11 @@ the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
 from the short list at the bottom of the first block. Delete the line that
-starts it: `mirrorScreenPhotosIntoBackdrop` (the blurred photo behind the
-opening), `rotatePhotos` (the photos taking turns on the camera's screen, its
-backdrop and the Off the road postcard), `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the
-players' right-click guard), `revealOnArrival`, `underlineCurrentSection`,
-`dimHeaderOnScroll`. The 3D camera is its own file: delete the
-`<script type="module" src="assets/js/camera.js">` line at the bottom of
-`index.html` and the opening keeps its still.
+starts it: `splitHeroIntoDoors` (the hero splitting into the doors; without it
+the doors sit under the photo), `pinPlacesOnMap` (the pins on Travel's map),
+`openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the players'
+right-click guard), `revealOnArrival`, `underlineCurrentSection`,
+`dimHeaderOnScroll`.
 
 **Contact form** — The record button and "Start a project" open a pop-up
 form; without scripts they open an email instead. Messages are relayed
@@ -164,11 +155,10 @@ Working with others? To avoid overwriting each other:
 Each page tells the browser exactly what it may load, in the
 `Content-Security-Policy` line near its top. `index.html` allows scripts only
 from this site, styles and fonts from this site and Google Fonts, images from
-this site and YouTube's thumbnail server, network only to this site (the 3D
-camera's model) and Formspree, and the résumé PDF as the only embedded
-document. `off-the-road.html` allows the same
-scripts, styles, fonts and images, and nothing else: it has no form, no
-embedded document and no network calls. Anything a page's line leaves out is
+this site and YouTube's thumbnail server, network only to this site and Formspree, and the résumé PDF as the only embedded
+document. `work.html`, `ugc.html` and `travel.html` allow the same
+scripts, styles, fonts and images (Work and UGC also this site's videos), and
+nothing else: they have no form, no embedded document and no network calls. Anything a page's line leaves out is
 refused. Two consequences:
 
 - **Adding an image, font, or script from a new website** needs that site

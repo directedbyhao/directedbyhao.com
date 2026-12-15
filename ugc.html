@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- The sha256 is of the one-line <script> below: change that line and
+       this hash must change with it. Adding a new source: README, "Security". -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; media-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Effects that need JavaScript start hidden only when this class is set,
+       so a visitor without scripts never meets a blank state. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- ===== EDIT ME: page title (shows in the browser tab) ===== -->
+  <title>UGC — Hao Bui</title>
+
+  <!-- ===== EDIT ME: description for Google & link previews ===== -->
+  <meta name="description" content="UGC videos by Hao Bui: on-camera, product demos and vertical ads for brands." />
+
+  <meta property="og:title" content="UGC — Hao Bui" />
+  <meta property="og:description" content="UGC videos by Hao Bui: on-camera, product demos and vertical ads for brands." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://directedbyhao.com/ugc" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">directedbyhao</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="work.html">Work</a>
+      <a href="ugc.html" aria-current="page">UGC</a>
+      <a href="travel.html">Travel</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="top" class="chapter page-intro">
+      <h1 class="chapter-title">UGC</h1>
+      <!-- EDIT ME: the line under the title, once who the page is for is decided -->
+      <p class="page-line">Vertical videos made for brands to post as their own: on camera, product demos and ads.</p>
+    </section>
+
+    <!-- ============================================================
+         UGC VIDEOS
+         A grid of vertical videos. Empty until Hao's UGC videos are in.
+         EDIT ME: delete the "coming soon" <li> and add one <li> per video:
+           <li>
+             <video class="film-video" controls controlslist="nodownload" playsinline preload="none"
+                    poster="assets/images/ugc/NAME.jpg" src="assets/video/ugc/NAME.mp4" width="1080" height="1920"></video>
+             <p class="media-title">Brand · format</p>
+           </li>
+         H.264 MP4, 720p or 1080p, under about 30 MB each.
+         ============================================================ -->
+    <section id="videos" class="chapter">
+      <h2 class="chapter-title" data-reveal>Videos</h2>
+      <ul class="ugc-grid" data-reveal>
+        <li class="ugc-soon">
+          <p class="mono">Coming soon</p>
+          <p>The first UGC videos are on their way.</p>
+          <a class="btn btn-record" href="index.html#contact">Start a project</a>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       CONTACT — the record button takes you to the form on the home page.
+       ============================================================ -->
+  <footer class="contact">
+    <p class="contact-kicker mono">Press record</p>
+    <a class="record-button" href="index.html#contact" aria-label="Start a project: go to the contact form"></a>
+    <h2 class="contact-title" data-reveal>Start a project</h2>
+    <p class="footer-copy">© <span class="year"></span> Hao Bui · directedbyhao.com · Site by <a href="https://github.com/yalongwastaken" target="_blank" rel="noopener noreferrer">Anthony Yalong</a></p>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+
+</body>
+</html>

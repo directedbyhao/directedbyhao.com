@@ -12,15 +12,15 @@
   <script>document.documentElement.classList.add('js');</script>
 
   <!-- ===== EDIT ME: page title (shows in the browser tab) ===== -->
-  <title>Off the road — Hao Bui</title>
+  <title>Travel — Hao Bui</title>
 
   <!-- ===== EDIT ME: description for Google & link previews ===== -->
   <meta name="description" content="Where Hao Bui has been with a camera: the places, the photos and the vlogs." />
 
-  <meta property="og:title" content="Off the road — Hao Bui" />
+  <meta property="og:title" content="Travel — Hao Bui" />
   <meta property="og:description" content="Where Hao Bui has been with a camera: the places, the photos and the vlogs." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://directedbyhao.com/off-the-road" />
+  <meta property="og:url" content="https://directedbyhao.com/travel" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,20 +33,20 @@
   <header class="site-header">
     <a class="brand" href="index.html">directedbyhao</a>
     <nav class="tabs" aria-label="Pages">
-      <a href="index.html#work">Work</a>
-      <a href="index.html#services">Services</a>
-      <a href="off-the-road.html" aria-current="page">Off the road</a>
-      <a href="index.html#about">About</a>
+      <a href="work.html">Work</a>
+      <a href="ugc.html">UGC</a>
+      <a href="travel.html" aria-current="page">Travel</a>
       <a href="index.html#contact">Contact</a>
     </nav>
   </header>
 
   <main>
 
-    <section id="top" class="chapter road-intro">
-      <h1 class="chapter-title">Off the road</h1>
-      <!-- EDIT ME: the line under the title -->
-      <p class="road-line">Where Hao has been with a camera: the places, the photos and the vlogs.</p>
+    <!-- Open question: the page was called "Off the road"; the tab now says
+         Travel. EDIT ME: the title and the line under it. -->
+    <section id="top" class="chapter page-intro">
+      <h1 class="chapter-title">Travel</h1>
+      <p class="page-line">Where Hao has been with a camera: the places, the photos and the vlogs.</p>
       <p class="road-links">
         <a class="btn" href="https://www.youtube.com/@haoismylife/videos" target="_blank" rel="noopener noreferrer">All videos on YouTube</a>
         <a class="btn" href="https://www.instagram.com/directedbyhao/" target="_blank" rel="noopener noreferrer">More on Instagram</a>
@@ -58,7 +58,8 @@
          One <li class="place"> per place, in the order the route visits
          them. A pin can be a city or a whole region; each item's
          date-and-place line names the city.
-         EDIT ME: to add a place copy a whole <li class="place"> block.
+         EDIT ME: to add a place copy a whole <li class="place"> block and
+         give it a new id (the place's name, lowercase, words joined with -).
          data-lat / data-lon are decimal degrees (south and west negative);
          data-country is the country's name, spelled the same way every
          time. Each photo or vlog is an <li>: the picture (or the YouTube
@@ -68,8 +69,14 @@
          ============================================================ -->
     <section id="places" class="chapter">
       <h2 class="chapter-title" data-reveal>Places</h2>
+      <!-- The map: the Robinson world cropped above Antarctica. site.js puts
+           a pin on it for every place below, from its data-lat and data-lon,
+           and each pin jumps to that place. -->
+      <div class="map" data-reveal>
+        <img class="map-world" src="assets/images/places/world.png" alt="" width="2400" height="1048" />
+      </div>
       <ol class="places">
-      <li class="place" data-lat="42.36" data-lon="-71.06" data-country="United States">
+      <li class="place" id="boston" data-lat="42.36" data-lon="-71.06" data-country="United States">
         <h3 class="place-name">Boston</h3>
         <ul class="place-media">
           <li>
@@ -104,7 +111,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="38.90" data-lon="-77.04" data-country="United States">
+      <li class="place" id="washington-dc" data-lat="38.90" data-lon="-77.04" data-country="United States">
         <h3 class="place-name">Washington, DC</h3>
         <ul class="place-media">
           <li>
@@ -114,7 +121,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="34.77" data-lon="-82.62" data-country="United States">
+      <li class="place" id="upstate-sc" data-lat="34.77" data-lon="-82.62" data-country="United States">
         <h3 class="place-name">Upstate SC</h3>
         <ul class="place-media">
           <li>
@@ -134,7 +141,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="29.76" data-lon="-95.37" data-country="United States">
+      <li class="place" id="houston-tx" data-lat="29.76" data-lon="-95.37" data-country="United States">
         <h3 class="place-name">Houston, TX</h3>
         <ul class="place-media">
           <li>
@@ -149,7 +156,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="39.74" data-lon="-104.99" data-country="United States">
+      <li class="place" id="denver-co" data-lat="39.74" data-lon="-104.99" data-country="United States">
         <h3 class="place-name">Denver, CO</h3>
         <ul class="place-media">
           <li>
@@ -159,7 +166,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="34.05" data-lon="-118.24" data-country="United States">
+      <li class="place" id="los-angeles-ca" data-lat="34.05" data-lon="-118.24" data-country="United States">
         <h3 class="place-name">Los Angeles, CA</h3>
         <ul class="place-media">
           <li>
@@ -169,7 +176,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="37.56" data-lon="-122.32" data-country="United States">
+      <li class="place" id="bay-area" data-lat="37.56" data-lon="-122.32" data-country="United States">
         <h3 class="place-name">Bay Area</h3>
         <ul class="place-media">
           <li>
@@ -184,7 +191,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="49.28" data-lon="-123.12" data-country="Canada">
+      <li class="place" id="vancouver-bc" data-lat="49.28" data-lon="-123.12" data-country="Canada">
         <h3 class="place-name">Vancouver, BC</h3>
         <ul class="place-media">
           <li>
@@ -194,7 +201,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="35.68" data-lon="139.69" data-country="Japan">
+      <li class="place" id="tokyo" data-lat="35.68" data-lon="139.69" data-country="Japan">
         <h3 class="place-name">Tokyo</h3>
         <ul class="place-media">
           <li>
@@ -209,7 +216,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="34.69" data-lon="135.50" data-country="Japan">
+      <li class="place" id="osaka" data-lat="34.69" data-lon="135.50" data-country="Japan">
         <h3 class="place-name">Osaka</h3>
         <ul class="place-media">
           <li>
@@ -239,7 +246,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="33.50" data-lon="126.53" data-country="South Korea">
+      <li class="place" id="jeju" data-lat="33.50" data-lon="126.53" data-country="South Korea">
         <h3 class="place-name">Jeju</h3>
         <ul class="place-media">
           <li>
@@ -259,7 +266,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="37.57" data-lon="126.98" data-country="South Korea">
+      <li class="place" id="seoul" data-lat="37.57" data-lon="126.98" data-country="South Korea">
         <h3 class="place-name">Seoul</h3>
         <ul class="place-media">
           <li>
@@ -329,7 +336,7 @@
           </li>
         </ul>
       </li>
-      <li class="place" data-lat="10.36" data-lon="106.36" data-country="Vietnam">
+      <li class="place" id="my-tho-vietnam" data-lat="10.36" data-lon="106.36" data-country="Vietnam">
         <h3 class="place-name">Mỹ Tho, Vietnam</h3>
         <ul class="place-media">
           <li>

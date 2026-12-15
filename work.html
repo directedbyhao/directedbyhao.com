@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- The sha256 is of the one-line <script> below: change that line and
+       this hash must change with it. Adding a new source: README, "Security". -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; media-src 'self'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta name="referrer" content="no-referrer" />
+  <!-- Effects that need JavaScript start hidden only when this class is set,
+       so a visitor without scripts never meets a blank state. -->
+  <script>document.documentElement.classList.add('js');</script>
+
+  <!-- ===== EDIT ME: page title (shows in the browser tab) ===== -->
+  <title>Work — Hao Bui</title>
+
+  <!-- ===== EDIT ME: description for Google & link previews ===== -->
+  <meta name="description" content="Client films by Hao Bui, filmmaker and editor in Boston: brand films, interviews, social cuts, events and audition tapes." />
+
+  <meta property="og:title" content="Work — Hao Bui" />
+  <meta property="og:description" content="Client films by Hao Bui, filmmaker and editor in Boston: brand films, interviews, social cuts, events and audition tapes." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://directedbyhao.com/work" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a class="brand" href="index.html">directedbyhao</a>
+    <nav class="tabs" aria-label="Pages">
+      <a href="work.html" aria-current="page">Work</a>
+      <a href="ugc.html">UGC</a>
+      <a href="travel.html">Travel</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <section id="top" class="chapter page-intro">
+      <h1 class="chapter-title">Work</h1>
+      <!-- EDIT ME: the line under the title -->
+      <p class="page-line">Films for real clients, what I can make for you, and how it gets made.</p>
+    </section>
+
+    <!-- ============================================================
+         CLIENT FILMS
+         Each one as if played back on the camera: the player, then the
+         title, a kind · date line, the credits and a short note. Newest
+         first. The films live in assets/video/ and download only when played.
+         EDIT ME: to add a film copy a whole <article class="film"> to the
+         top. Give it an id (the film's name, lowercase, words joined with -)
+         so a service can link to it. Add film--tall for a portrait film.
+         ============================================================ -->
+    <section id="films" class="chapter">
+      <h2 class="chapter-title" data-reveal>Client films</h2>
+
+      <article class="film" id="pichanny-som" data-reveal>
+        <div class="film-frame">
+          <video class="film-video" controls controlslist="nodownload" playsinline preload="none" poster="assets/images/work/pichanny-som.jpg" src="assets/video/pichanny-som-audition-tape.mp4" width="1280" height="720"></video>
+        </div>
+        <div class="film-text">
+          <h3 class="film-title">Pichanny Som</h3>
+          <p class="film-meta mono">Sports audition tape · September 2026</p>
+          <p class="film-credits">Production, direction, edit</p>
+          <p class="film-note">An audition tape built to demonstrate athletic range across four sports for a commercial casting. Opens with an introduction to camera, then moves through soccer, basketball, tennis and volleyball, all captured in a single two-hour session. Cut so each sport reads clearly and quickly, since casting reviews these at speed.</p>
+        </div>
+      </article>
+
+      <article class="film" id="vierra-digital" data-reveal>
+        <div class="film-frame">
+          <video class="film-video" controls controlslist="nodownload" playsinline preload="none" poster="assets/images/work/vierra-digital.jpg" src="assets/video/vierra-digital-overview.mp4" width="1280" height="720"></video>
+        </div>
+        <div class="film-text">
+          <h3 class="film-title"><img class="film-mark" src="assets/images/work/vierra-logo.png" alt="" width="476" height="197" />Vierra Digital</h3>
+          <p class="film-meta mono">Corporate overview film · August 2026</p>
+          <p class="film-credits">Production, lighting, motion graphics, edit</p>
+          <p class="film-note">A two and a half minute overview film introducing Vierra Digital's services to prospective clients. Produced as a single-camera interview with a controlled lighting setup. Custom motion graphics run throughout, visualizing each service as it is described rather than leaving it to voiceover alone. Post production and color in DaVinci Resolve.</p>
+        </div>
+      </article>
+
+      <article class="film film--tall" id="rolling-loud" data-reveal>
+        <div class="film-frame">
+          <video class="film-video" controls controlslist="nodownload" playsinline preload="none" poster="assets/images/work/rolling-loud.jpg" src="assets/video/rolling-loud-apparel-campaign.mp4" width="1080" height="1920"></video>
+        </div>
+        <div class="film-text">
+          <h3 class="film-title">Apparel campaign</h3>
+          <p class="film-meta mono">Rolling Loud, Miami · Mar 2026</p>
+          <p class="film-credits">Edit: Hao Bui · Client under NDA</p>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============================================================
+         CLIENTS
+         EDIT ME: one <li> per client Hao has made a film for. A client under
+         NDA stays unnamed.
+         ============================================================ -->
+    <section id="clients" class="chapter">
+      <h2 class="chapter-title" data-reveal>Clients</h2>
+      <ul class="clients" data-reveal>
+        <li><img class="film-mark" src="assets/images/work/vierra-logo.png" alt="" width="476" height="197" />Vierra Digital</li>
+        <li>Pichanny Som</li>
+        <li>An apparel brand at Rolling Loud <span class="mono">(NDA)</span></li>
+      </ul>
+    </section>
+
+    <!-- ============================================================
+         SERVICES
+         What a client can hire Hao for, set out like the camera's menu.
+         EDIT ME: one <li> per service: a three-letter code, the name, one
+         line, and a link to the film above that shows it (its id after
+         the #). A service with no film yet leaves the link out.
+         ============================================================ -->
+    <section id="services" class="chapter">
+      <h2 class="chapter-title" data-reveal>Services</h2>
+      <ol class="services" data-reveal>
+        <li class="service">
+          <span class="service-code mono">BRD</span>
+          <div class="service-text">
+            <h3 class="service-name">Brand &amp; promo films</h3>
+            <p class="service-line">Short films that show what a business does, from the plan to the final color.</p>
+            <a class="service-example" href="#vierra-digital">Watch Vierra Digital</a>
+          </div>
+        </li>
+        <li class="service">
+          <span class="service-code mono">INT</span>
+          <div class="service-text">
+            <h3 class="service-name">Interviews &amp; company overviews</h3>
+            <p class="service-line">A lit, single-camera interview with motion graphics that show what is being said.</p>
+            <a class="service-example" href="#vierra-digital">Watch Vierra Digital</a>
+          </div>
+        </li>
+        <li class="service">
+          <span class="service-code mono">SOC</span>
+          <div class="service-text">
+            <h3 class="service-name">Social &amp; vertical cuts</h3>
+            <p class="service-line">Vertical edits for Reels, TikTok and Shorts.</p>
+            <a class="service-example" href="#rolling-loud">Watch the apparel campaign</a>
+          </div>
+        </li>
+        <li class="service">
+          <span class="service-code mono">EVT</span>
+          <div class="service-text">
+            <h3 class="service-name">Event coverage</h3>
+            <p class="service-line">Recaps of concerts, nights out and events.</p>
+          </div>
+        </li>
+        <li class="service">
+          <span class="service-code mono">CST</span>
+          <div class="service-text">
+            <h3 class="service-name">Casting &amp; audition tapes</h3>
+            <p class="service-line">Tapes cut to read clearly and quickly, the way casting reviews them.</p>
+            <a class="service-example" href="#pichanny-som">Watch Pichanny Som</a>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============================================================
+         BEHIND THE SCENES
+         Dated notes from shoots, each with a photo or a short clip.
+         EDIT ME: copy a whole <article class="entry">. For a clip, swap the
+         <img> for <video src="assets/video/..." controls playsinline
+         preload="none" poster="..."></video>.
+         ============================================================ -->
+    <section id="behind-the-scenes" class="chapter">
+      <h2 class="chapter-title" data-reveal>Behind the scenes</h2>
+      <div class="journal" data-reveal>
+        <article class="entry">
+          <img src="assets/images/work/vierra-digital.jpg" alt="" width="1200" height="675" loading="lazy" />
+          <p class="entry-date mono">Aug 2026</p>
+          <h3 class="entry-title">Lighting the Vierra interview</h3>
+          <p class="entry-text">Before the shoot I scouted spots around the office with the client to find the right backdrop for the interview. On the day I set up the lights, dialed in the look, and framed a couple of camera angles so the edit could cut between a wide shot and a close-up.</p>
+        </article>
+        <article class="entry">
+          <img src="assets/images/work/dj-senika-backdrop.jpg" alt="" width="1200" height="676" loading="lazy" />
+          <p class="entry-date mono">Nov 2026</p>
+          <h3 class="entry-title">Multiple cameras at Han</h3>
+          <p class="entry-text">I walked the room at Han before the set to find spots for each camera: one on the decks, one on the crowd, one roaming. I talked with the owner and the other DJs about where I could set up, then got into the crowd for POV shots so the edit felt like being on the floor.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HOW HAO EDITS
+         Placeholder: the form this takes is still open (a screen recording,
+         a before/after, a timeline breakdown).
+         EDIT ME: replace the paragraph once it's decided.
+         ============================================================ -->
+    <section id="how-i-edit" class="chapter">
+      <h2 class="chapter-title" data-reveal>How I edit</h2>
+      <p class="page-line" data-reveal>Coming soon: a look inside the timeline, from the first rough cut to the final color.</p>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       CONTACT — the record button takes you to the form on the home page.
+       ============================================================ -->
+  <footer class="contact">
+    <p class="contact-kicker mono">Press record</p>
+    <a class="record-button" href="index.html#contact" aria-label="Start a project: go to the contact form"></a>
+    <h2 class="contact-title" data-reveal>Start a project</h2>
+    <p class="footer-copy">© <span class="year"></span> Hao Bui · directedbyhao.com · Site by <a href="https://github.com/yalongwastaken" target="_blank" rel="noopener noreferrer">Anthony Yalong</a></p>
+  </footer>
+
+  <script src="assets/js/site.js"></script>
+
+</body>
+</html>

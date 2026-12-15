@@ -2,9 +2,10 @@
    directedbyhao.com — stylesheet
    Plain CSS, no build step. Start with the variables in :root.
 
-   The page is Hao's camera: the opening shows it from the back, Work plays
-   the films back in its viewfinder, Services is its menu, About its
-   flip-out screen, and Contact its record button. One dark ground; the
+   The home page is one photo that splits into three doors: Work, UGC and
+   Travel. The camera stays in the details: Work plays the films back in
+   its viewfinder, Services is its menu, About its flip-out screen, and
+   Contact its record button. One dark ground; the
    record red is the only strong colour.
    ============================================================ */
 
@@ -83,28 +84,6 @@ img { display: block; max-width: 100%; }
   background: var(--record);
 }
 
-/* The red dot and REC that sit in the corner of a screen. */
-.screen-rec {
-  position: absolute;
-  top: 6%;
-  left: 5%;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #fff;
-  font-size: clamp(0.6rem, 1vw, 0.8rem);
-  letter-spacing: 0.08em;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
-}
-.screen-rec::before {
-  content: "";
-  width: 0.7em;
-  height: 0.7em;
-  border-radius: 50%;
-  background: var(--record);
-  animation: blink 1s steps(2, start) infinite;
-}
-@keyframes blink { to { visibility: hidden; } }
 
 /* ============================================================
    HEADER — pinned; transparent at the top, translucent once scrolled
@@ -155,121 +134,104 @@ img { display: block; max-width: 100%; }
 }
 
 /* ============================================================
-   OPENING — the camera from the back, the photos on its screen
+   HERO, THEN THE THREE DOORS
+   Plain layout (no scripts, reduced motion): the name over the photo, the
+   doors in a row under it. Live (.hero--live, site.js): the stage sticks
+   while the tall section scrolls by, and --p runs 0 → 1 across it.
    ============================================================ */
-.opening { position: relative; }
-.opening-stage {
+.hero { position: relative; }
+.hero-stage {
   position: relative;
   min-height: 100vh;
   min-height: 100svh;
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: 48px;
-  padding: calc(var(--bar-h) + 32px) var(--margin) 48px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--ground);
 }
-.opening-text { position: relative; z-index: 2; order: -1; }
-.opening-camera { position: relative; z-index: 1; }
+.hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; }
+.hero-text { position: relative; z-index: 4; padding: calc(var(--bar-h) + 7vh) var(--margin) 0; text-align: center; pointer-events: none; }
+.hero-name {
+  margin: 0;
+  font-size: clamp(3.4rem, 15vw, 15rem);
+  font-weight: 700;
+  font-stretch: 125%;
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.hero-role { margin: 22px 0 0; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.hero-text { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
+.hero-pitch { margin: 10px auto 0; max-width: 40ch; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.45; }
 
-/* The photo on the camera's screen, blurred, fills the opening behind
-   everything (site.js copies it in), dimmed most where the words sit. */
-.opening-backdrop { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.opening-backdrop .slide {
-  position: absolute;
-  inset: -8%;
-  width: 116%;
-  height: 116%;
-  max-width: none;
-  object-fit: cover;
-  filter: blur(42px) saturate(1.35) brightness(0.5);
-  opacity: 0;
-  transition: opacity 1.6s var(--ease);
-}
-.opening-backdrop .slide.is-active { opacity: 1; }
-.opening-backdrop::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, rgba(11, 12, 16, 0.75) 0%, rgba(11, 12, 16, 0.2) 45%, rgba(11, 12, 16, 0.1) 100%),
-    linear-gradient(180deg, transparent 70%, rgba(11, 12, 16, 0.8) 100%);
-}
-.camera-still { width: 100%; height: auto; filter: drop-shadow(0 40px 60px rgba(0, 0, 0, 0.6)); }
-/* The screen's place on the back still, as tools/camera-stills.html prints it. */
-.camera-screen {
-  position: absolute;
-  left: 6.415%;
-  top: 41.604%;
-  width: 48.942%;
-  height: 46.817%;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #000;
-}
-.camera-screen .slide {
+.doors { position: relative; z-index: 1; display: flex; gap: 12px; height: 70vh; margin-top: 30vh; padding: 0 var(--edge) var(--edge); }
+.door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: grid; place-items: center; transition: flex-grow 0.5s var(--ease); }
+.door:hover { text-decoration: none; }
+.door-photo {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transition: opacity 1.2s var(--ease);
+  filter: grayscale(0.75) brightness(0.7);
+  transition: filter 0.5s var(--ease);
 }
-.camera-screen .slide.is-active { opacity: 1; }
-
-.opening-name {
-  margin: 0;
-  font-size: clamp(3rem, 7vw, 6.5rem);
-  font-weight: 700;
-  font-stretch: 118%;
-  line-height: 0.95;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.opening-role {
-  margin: 18px 0 0;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.opening-pitch { margin: 22px 0 0; max-width: 34ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); line-height: 1.45; }
-.opening-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
-
-/* The front still has no screen showing, so its photos wait for the turn.
-   This media query and the one on the opening's <source> must match. */
-@media (min-width: 861px) {
-  .camera-screen { display: none; }
-}
-
-/* ---- The opening, live: the 3D camera on a sticky stage (camera.js) ---- */
-.opening--live { height: 300vh; }
-.opening--live .opening-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-.opening-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; opacity: 0; pointer-events: none; }
-.opening--ready .opening-canvas { opacity: 1; }
-.opening--ready .camera-still { visibility: hidden; }
-
-/* The viewfinder: the push into the screen lands in this shot. */
-.viewfinder-shot { position: absolute; inset: 0; z-index: 3; opacity: 0; pointer-events: none; background: #000; }
-.viewfinder-shot img { width: 100%; height: 100%; object-fit: cover; }
-.viewfinder { position: absolute; inset: 0; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6); }
-.viewfinder-corner { position: absolute; width: 42px; height: 42px; border: 2px solid rgba(244, 244, 242, 0.85); }
-.viewfinder-corner--top-left { left: var(--edge); top: calc(var(--bar-h) + 12px); border-right: 0; border-bottom: 0; }
-.viewfinder-corner--top-right { right: var(--edge); top: calc(var(--bar-h) + 12px); border-left: 0; border-bottom: 0; }
-.viewfinder-corner--bottom-left { left: var(--edge); bottom: 22px; border-right: 0; border-top: 0; }
-.viewfinder-corner--bottom-right { right: var(--edge); bottom: 22px; border-left: 0; border-top: 0; }
-.viewfinder-record {
+.door-label { position: relative; z-index: 3; background: rgba(11, 12, 16, 0.55); backdrop-filter: blur(6px); }
+/* The viewfinder's four corner marks, shown on the door pointed at. */
+.door::after {
+  content: "";
   position: absolute;
-  left: calc(var(--edge) + 56px);
-  top: calc(var(--bar-h) + 22px);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.85rem;
-  letter-spacing: 0.08em;
+  inset: calc(var(--frame, 0px) + var(--top, 0px) + 16px) calc(var(--r, 0px) + 16px) calc(var(--frame, 0px) + 16px) calc(var(--l, 0px) + 16px);
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  --c: rgba(244, 244, 242, 0.9);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 28px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 28px,
+    linear-gradient(var(--c), var(--c)) top right / 28px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 28px,
+    linear-gradient(var(--c), var(--c)) bottom left / 28px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 28px,
+    linear-gradient(var(--c), var(--c)) bottom right / 28px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 28px;
+  background-repeat: no-repeat;
 }
-.viewfinder-record::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: var(--record); }
+.door:hover, .door:focus-visible { flex-grow: 1.6; }
+.door:hover .door-photo, .door:focus-visible .door-photo { filter: none; }
+.door:hover::after, .door:focus-visible::after { opacity: 1; }
+
+/* Live: the doors lie over the photo and start invisible, so the first
+   screen is the photo alone. As --p grows the name lifts away, a frame of
+   the page's ground opens between the doors (each door's ::before), and
+   each door's own photo fades in over the hero. */
+.hero--live { height: 300vh; height: 300svh; }
+.hero--live .hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  min-height: 0;
+  --split: clamp(0, (var(--p, 0) - 0.15) / 0.4, 1);
+  --fill: clamp(0, (var(--p, 0) - 0.4) / 0.4, 1);
+}
+.hero--live .hero-text { opacity: calc(1 - var(--p, 0) * 3.5); transform: translateY(calc(var(--p, 0) * -80px)); }
+.hero--live .doors { position: absolute; inset: 0; height: auto; margin: 0; padding: 0; gap: 0; }
+.hero--live .door { --frame: calc(var(--split) * 6px); --top: calc(var(--split) * var(--bar-h)); --l: var(--frame); --r: var(--frame); }   /* the frame clears the header */
+.hero--live .door:first-child { --l: calc(var(--split) * var(--edge)); }
+.hero--live .door:last-child { --r: calc(var(--split) * var(--edge)); }
+.hero--live .door::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-shadow: inset 0 0 0 var(--frame) var(--ground), inset 0 var(--top) 0 0 var(--ground), inset var(--l) 0 0 0 var(--ground), inset calc(-1 * var(--r)) 0 0 0 var(--ground);
+  pointer-events: none;
+}
+.hero--live .door-photo { opacity: var(--fill); }
+.hero--live .door-label { opacity: var(--fill); }
+.hero--live:not(.is-split) .doors { pointer-events: none; }
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -454,40 +416,53 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .about-facts dd { margin: 0; }
 .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; }
 
-/* ---- Off the road, on the home page: a postcard from his trips ---- */
-.road-postcard { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 48px; align-items: center; }
-.postcard { position: relative; aspect-ratio: 3 / 2; overflow: hidden; border-radius: 6px; background: #000; }
-.postcard .slide {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 1.2s var(--ease);
-}
-.postcard .slide.is-active { opacity: 1; }
-.postcard .stamp {
-  position: absolute;
-  right: 16px;
-  bottom: 14px;
-  color: var(--stamp);
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow: 0 0 6px rgba(255, 140, 30, 0.85), 0 0 18px rgba(255, 120, 20, 0.45);
-}
-.road-open { margin: 28px 0 0; }
+/* ---- Work: clients and behind the scenes ---- */
+.clients { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 44px; font-size: clamp(1.15rem, 2vw, 1.6rem); font-weight: 700; }
+.clients li { display: flex; align-items: center; gap: 10px; }
+.clients .mono { font-size: 0.7em; font-weight: 400; color: var(--muted); }
+.journal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 28px; }
+.entry img, .entry video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; }
+.entry-date { margin: 14px 0 4px; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--stamp); }
+.entry-title { margin: 0 0 6px; font-weight: 600; font-size: 1.3rem; }
+.entry-text { margin: 0; font-size: 0.95rem; color: var(--muted); }
+
+/* ---- UGC: a grid of vertical videos ---- */
+.ugc-grid { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px 16px; }
+.ugc-grid .film-video { aspect-ratio: 9 / 16; object-fit: cover; }
+.ugc-soon { grid-column: 1 / -1; display: grid; justify-items: center; gap: 10px; padding: 56px 24px; border: 1px dashed var(--line); border-radius: 6px; text-align: center; }
+.ugc-soon p { margin: 0; color: var(--muted); }
+.ugc-soon .mono { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
 
 /* ============================================================
-   OFF THE ROAD — each place with its photos and vlogs
+   PAGE TOPS, AND TRAVEL — the map, then each place with its photos and vlogs
    ============================================================ */
-.road-intro { padding-top: calc(var(--bar-h) + 96px); }
-.road-intro .chapter-title { font-size: clamp(3rem, 8vw, 7rem); }
-.road-line { margin: 20px 0 0; max-width: 46ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
+.page-intro { padding-top: calc(var(--bar-h) + 96px); }
+.page-intro .chapter-title { font-size: clamp(3rem, 8vw, 7rem); }
+.page-line { margin: 20px 0 0; max-width: 46ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
 .road-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
 .places { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 64px; }
-.place { display: grid; gap: 18px; }
+.place { display: grid; gap: 18px; scroll-margin-top: calc(var(--bar-h) + 16px); }
+.map { position: relative; margin: 32px 0 0; }
+.map-world { width: 100%; height: auto; opacity: 0.55; }
+.pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--record); box-shadow: 0 0 0 4px rgba(224, 57, 46, 0.3); }
+.pin::before { content: ""; position: absolute; inset: -9px; }   /* a bigger target for a finger */
+.pin:hover, .pin:focus-visible { z-index: 1; text-decoration: none; background: var(--ink); }
+.pin-name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--surface);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+.pin:hover .pin-name, .pin:focus-visible .pin-name { opacity: 1; }
 .place-name { margin: 0; font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 700; font-stretch: 112%; }
 .place-media {
   margin: 0;
@@ -801,20 +776,20 @@ body.modal-lock { overflow: hidden; }
    SMALL SCREENS
    ============================================================ */
 @media (max-width: 860px) {
-  .opening-stage { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-top: calc(var(--bar-h) + 16px); }
-  .opening-text { order: 0; }
   .film, .film--tall { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .about, .road-postcard { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .about { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .journal { grid-template-columns: minmax(0, 1fr); }
   .flip-screen { max-width: 360px; }
 }
 @media (max-width: 600px) {
-  /* Five tabs beside the name don't fit a phone: the row scrolls sideways
+  /* Four tabs beside the name don't fit a phone: the row scrolls sideways
      and fades at its right edge to say there is more. */
   .tabs { gap: 14px; margin-left: 16px; overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 82%, transparent); }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs a { font-size: 0.7rem; letter-spacing: 0.06em; line-height: var(--bar-h); }
   .site-header .brand { font-size: 0.84rem; letter-spacing: 0; }
   .chapter { padding-top: 88px; }
+  .door-label { padding: 8px 12px; font-size: 0.66rem; letter-spacing: 0.06em; }   /* three doors share a phone's width */
   .service { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
   .about-facts > div { grid-template-columns: 1fr; gap: 2px; }
   .place-media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
@@ -828,8 +803,8 @@ body.modal-lock { overflow: hidden; }
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .camera-screen .slide, .opening-backdrop .slide, .postcard .slide, html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
+  html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service, .door, .door-photo, .door::after { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
-  .screen-rec::before, .record-button::after { animation: none; }
+  .record-button::after { animation: none; }
 }
