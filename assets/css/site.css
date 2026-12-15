@@ -153,9 +153,14 @@ img { display: block; max-width: 100%; }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0; transition: opacity 1.2s var(--ease); }
 .hero-photo.is-active { opacity: 1; }
 .hero-text { position: relative; z-index: 4; padding: calc(var(--bar-h) + 7vh) var(--margin) 0; text-align: center; pointer-events: none; }
+/* The name's box is one fixed line; the words (and the font flicker's
+   copies, site.js) sit in it centred by transform, so a font swap changes
+   their width without moving anything else. */
 .hero-name {
+  position: relative;
+  height: 0.9em;
   margin: 0;
-  font-size: clamp(2.6rem, 10vw, 9.5rem);
+  font-size: clamp(2.6rem, 13vw, 9.5rem);
   font-weight: 700;
   font-stretch: 125%;
   line-height: 0.9;
@@ -164,11 +169,12 @@ img { display: block; max-width: 100%; }
   white-space: nowrap;   /* the name stays on one line; the size above fits a phone */
   text-shadow: 0 0 18px rgba(255, 255, 255, 0.55), 0 0 48px rgba(170, 200, 255, 0.45), 0 0 96px rgba(170, 200, 255, 0.3);
 }
-.hero-role { margin: 22px 0 0; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(244, 244, 242, 0.88); }
+.hero-name > span { position: absolute; left: 50%; top: 0; transform: translateX(-50%); }
+.hero-role { margin: 26px 0 0; font-size: clamp(0.85rem, 1.1vw, 1rem); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); }
 .hero-text { text-shadow: 0 2px 18px rgba(0, 0, 0, 0.55); }
-.hero-pitch { margin: 10px auto 0; max-width: 40ch; font-size: clamp(1rem, 1.3vw, 1.2rem); line-height: 1.45; }
+.hero-pitch { margin: 14px auto 0; max-width: 36ch; font-size: clamp(1.15rem, 1.7vw, 1.55rem); font-weight: 600; line-height: 1.4; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8), 0 0 4px rgba(0, 0, 0, 0.5); }
 .hero-socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; pointer-events: auto; }
-.hero-message { margin: 12px 0 0; pointer-events: auto; }
+.hero-message { margin: 26px 0 0; pointer-events: auto; }
 .hero-socials .btn { gap: 9px; background: rgba(11, 12, 16, 0.4); backdrop-filter: blur(6px); }
 .social-icon { width: 18px; height: 18px; flex: none; }
 /* The booking status above the name, with a slow pulse. */
@@ -242,9 +248,10 @@ img { display: block; max-width: 100%; }
   height: 100vh;
   height: 100svh;
   min-height: 0;
-  --split: clamp(0, (var(--p, 0) - 0.15) / 0.4, 1);
-  --fill: clamp(0, (var(--p, 0) - 0.4) / 0.4, 1);
+  --fill: clamp(0, (var(--p, 0) - 0.3) / 0.45, 1);
+  --split: var(--fill);   /* the lines between the doors open with the photos, not before */
 }
+.hero--live .hero-text { margin: auto 0; padding-top: var(--bar-h); }   /* centred in the window, below the header */
 .hero--live .hero-text { opacity: calc(1 - var(--p, 0) * 3.5); transform: translateY(calc(var(--p, 0) * -80px)); }
 .hero--live .doors { position: absolute; inset: 0; height: auto; margin: 0; padding: 0; gap: 0; }
 .hero--live .door { --frame: calc(var(--split) * 6px); --top: calc(var(--split) * var(--bar-h)); --l: var(--frame); --r: var(--frame); }   /* the frame clears the header */
@@ -261,7 +268,7 @@ img { display: block; max-width: 100%; }
 /* Each door's photo wipes up over the hero instead of fading, so the two
    photos never show through each other. */
 .hero--live .door-photo { clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0); }
-.hero--live .door-label { opacity: calc(var(--fill) * 4); transition: none; }   /* .btn fades its opacity, which would show the labels for a moment on load */
+.hero--live .door-label { opacity: calc((var(--fill) - 0.8) * 5); transition: none; }   /* the buttons come last, once the photos are in; .btn's own fade would flash them on load */   /* .btn fades its opacity, which would show the labels for a moment on load */
 .hero--live:not(.is-split) .doors { pointer-events: none; }
 /* Until site.js picks live or plain, the doors wait, so they never flash over the photo. */
 html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
@@ -434,7 +441,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   height: 94%;
   width: auto;
   max-width: none;
-  transform: translateX(-60.4%) scaleX(-1);   /* the extra 10.4% centres the face: the cut-out has it off-centre */
+  transform: translateX(-54%) scaleX(-1);   /* a little right of the plain -50%, where Hao asked for it */
 }
 .about-statement {
   margin: 0 0 22px;

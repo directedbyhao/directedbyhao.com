@@ -49,6 +49,86 @@
     }, HERO_TURN_MS);
   }
 
+  /* ---------- home: the name's font flicker ----------
+     As on the first version of the site: the name cycles through these
+     faces, the gaps widening from FLICKER_FIRST_MS to FLICKER_LAST_MS, then
+     lands on the site font. It runs once the fonts are in (or after
+     FONT_WAIT_CAP_MS), then again every FLICKER_EVERY_MS while the name is
+     on screen. Each face is its own copy of the words, made once and shown
+     in turn, so a swap moves nothing in layout.
+     EDIT ME: the faces. googleFontsFamily is the family= value for
+     fonts.googleapis.com; null means index.html already loads it. */
+
+  var FLICKER_FACES = [
+    { family: 'Anton',            weight: 400, googleFontsFamily: 'Anton' },
+    { family: 'Playfair Display', weight: 500, googleFontsFamily: 'Playfair+Display:wght@500' },
+    { family: 'Unbounded',        weight: 500, googleFontsFamily: 'Unbounded:wght@500' },
+    { family: 'Instrument Serif', weight: 400, googleFontsFamily: 'Instrument+Serif' },
+    { family: 'Bebas Neue',       weight: 400, googleFontsFamily: 'Bebas+Neue' },
+    { family: 'DM Mono',          weight: 400, googleFontsFamily: null }
+  ];
+  var FLICKER_STEPS = 12;
+  var FLICKER_FIRST_MS = 60;
+  var FLICKER_LAST_MS = 250;
+  var FLICKER_EVERY_MS = 15000;
+  var FONT_WAIT_CAP_MS = 2500;   // a stalled font download must not hold the flicker back
+
+  function loadFlickerFonts() {
+    var queries = FLICKER_FACES.filter(function (face) { return face.googleFontsFamily; })
+                               .map(function (face) { return 'family=' + face.googleFontsFamily; });
+    if (queries.length) {
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'https://fonts.googleapis.com/css2?' + queries.join('&') + '&display=swap';
+      document.head.appendChild(link);
+    }
+    // Declaring a face does not download it; asking for it does.
+    return Promise.all(FLICKER_FACES.map(function (face) {
+      return document.fonts.load(face.weight + ' 100px "' + face.family + '"').catch(function () {});
+    }));
+  }
+
+  function flickerName(heading, faces) {
+    var words = heading.firstElementChild;
+    function show(face) {
+      faces.forEach(function (layer) { layer.hidden = layer !== face; });
+      words.style.visibility = face ? 'hidden' : '';   // stays in the box, so the heading keeps its text for readers
+    }
+    var step = 0;
+    function next() {
+      if (step >= FLICKER_STEPS) { show(null); return; }
+      show(faces[step % faces.length]);
+      var eased = Math.pow(step / (FLICKER_STEPS - 1), 2);
+      step += 1;
+      setTimeout(next, FLICKER_FIRST_MS + (FLICKER_LAST_MS - FLICKER_FIRST_MS) * eased);
+    }
+    next();
+  }
+
+  function startNameFlicker() {
+    var heading = document.querySelector('.hero-name');
+    if (!heading || !heading.firstElementChild || reducedMotion) return;
+    var faces = FLICKER_FACES.map(function (face) {
+      var layer = heading.firstElementChild.cloneNode(true);
+      layer.setAttribute('aria-hidden', 'true');
+      layer.style.fontFamily = '"' + face.family + '"';
+      layer.style.fontWeight = face.weight;
+      layer.hidden = true;
+      heading.appendChild(layer);
+      return layer;
+    });
+    var fontsReady = Promise.resolve().then(loadFlickerFonts).catch(function () {});
+    var timeLimit = new Promise(function (resolve) { setTimeout(resolve, FONT_WAIT_CAP_MS); });
+    Promise.race([fontsReady, timeLimit]).then(function () {
+      flickerName(heading, faces);
+      setInterval(function () {
+        var box = heading.getBoundingClientRect();
+        if (document.hidden || box.bottom <= 0 || box.top >= window.innerHeight || getComputedStyle(heading.parentNode).opacity < 0.5) return;
+        flickerName(heading, faces);
+      }, FLICKER_EVERY_MS);
+    });
+  }
+
   /* ---------- home: the hero splits into three doors ----------
      The hero is a tall section whose stage sticks to the window. Scrolling
      through it sets --p from 0 to 1 on the stage; the stylesheet turns
@@ -251,6 +331,7 @@
 
   fillCopyrightYear();
   rotateHeroPhotos();
+  startNameFlicker();
   splitHeroIntoDoors();
   pinPlacesOnMap();
   openResumeOnClick();
