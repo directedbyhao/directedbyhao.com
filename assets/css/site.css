@@ -107,11 +107,7 @@ img { display: block; max-width: 100%; }
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--edge);
-  transition: background 0.25s, backdrop-filter 0.25s;
-}
-.site-header.is-scrolled {
-  background: rgba(11, 12, 16, 0.72);
-  backdrop-filter: blur(10px);
+  background: #0b0c10;   /* a solid bar from the start, on every page */
 }
 .site-header .brand {
   flex: none;
@@ -795,6 +791,19 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   transition: transform 0.2s var(--ease), background 0.2s;
 }
 .place-media .clip:hover::after, .place-media .clip:focus-visible::after { transform: translate(-50%, -50%) scale(1.12); background: var(--accent); color: #0b0c10; }
+
+.place-media li > img { cursor: zoom-in; }
+
+/* A photo, opened full screen (site.js, expandPhotos). */
+.photo-view { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5, 5, 8, 0.94); color: var(--ink); }
+.photo-view[open] { display: grid; place-items: center; animation: page-in 0.3s var(--ease); }
+.photo-view::backdrop { background: transparent; }
+.photo-view figure { margin: 0; display: grid; justify-items: center; gap: 14px; }
+.photo-view img { max-width: 92vw; max-height: 82vh; width: auto; height: auto; border-radius: 3px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6); }
+.photo-view figcaption { text-align: center; }
+.photo-view figcaption span { display: block; margin-top: 4px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.photo-view-close { position: absolute; top: 18px; right: 22px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(244, 244, 242, 0.1); color: var(--ink); font-size: 1.3rem; cursor: pointer; }
+.photo-view-close:hover, .photo-view-close:focus-visible { background: rgba(244, 244, 242, 0.22); }
 
 .media-title { margin: 10px 0 0; font-weight: 600; line-height: 1.35; }
 .media-when { margin: 4px 0 0; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }

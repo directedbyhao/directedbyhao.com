@@ -128,7 +128,7 @@ starts it: `splitHeroIntoDoors` (the hero splitting into the doors; without it
 the doors sit under the photo), `pinPlacesOnMap` (the pins on Travel's map),
 `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the players'
 right-click guard), `revealOnArrival`, `underlineCurrentSection`,
-`dimHeaderOnScroll`.
+`expandPhotos` (Travel's photos opening full screen).
 
 **Contact form** — The record button and "Start a project" open a pop-up
 form; without scripts they open an email instead. Messages are relayed

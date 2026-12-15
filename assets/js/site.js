@@ -718,17 +718,60 @@
 
   /* ---------- header bar: transparent at the top, translucent once scrolled ---------- */
 
-  function dimHeaderOnScroll() {
-    var header = document.querySelector('.site-header');
-    if (!header) return;
-    var queued = false;
-    function update() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
-    window.addEventListener('scroll', function () {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(function () { queued = false; update(); });
-    }, { passive: true });
-    update();
+  /* ---------- Travel: a photo opens full screen ----------
+     Click (or Enter on) a photo to see it big with its title and date;
+     the arrow keys step through the photos, and Esc, a click or the ×
+     close it. Videos keep their link to YouTube. */
+  function expandPhotos() {
+    var photos = Array.prototype.slice.call(document.querySelectorAll('.place-media li > img'));
+    if (!photos.length || !window.HTMLDialogElement) return;
+    var view = document.createElement('dialog');
+    view.className = 'photo-view';
+    view.setAttribute('aria-label', 'Photo');
+    // Built from elements: the pages' Trusted Types policy refuses innerHTML.
+    function make(tag, parent, className) {
+      var element = document.createElement(tag);
+      if (className) element.className = className;
+      parent.appendChild(element);
+      return element;
+    }
+    var close = make('button', view, 'photo-view-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '×';
+    var figure = make('figure', view);
+    var big = make('img', figure);
+    big.alt = '';
+    var caption = make('figcaption', figure);
+    var captionTitle = make('strong', caption);
+    var captionWhen = make('span', caption);
+    document.body.appendChild(view);
+    var current = 0;
+    function show(index) {
+      current = (index + photos.length) % photos.length;
+      var photo = photos[current], item = photo.parentNode;
+      var title = item.querySelector('.media-title'), when = item.querySelector('.media-when');
+      big.src = photo.currentSrc || photo.src;
+      big.alt = photo.alt;
+      captionTitle.textContent = title ? title.textContent : photo.alt;
+      captionWhen.textContent = when ? when.textContent : '';
+    }
+    photos.forEach(function (photo, index) {
+      photo.tabIndex = 0;
+      photo.setAttribute('role', 'button');
+      photo.setAttribute('aria-label', 'Open photo: ' + photo.alt);
+      function open() { show(index); view.showModal(); }
+      photo.addEventListener('click', open);
+      photo.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+      });
+    });
+    view.addEventListener('click', function () { view.close(); });   // anywhere, the × included
+    view.addEventListener('keydown', function (event) {
+      if (event.key === 'ArrowRight') show(current + 1);
+      if (event.key === 'ArrowLeft') show(current - 1);
+    });
+    view.addEventListener('close', function () { photos[current].focus(); });
   }
 
   /* ---------- start everything ---------- */
@@ -746,7 +789,7 @@
   startSkies();
   revealOnArrival();
   underlineCurrentSection();
-  dimHeaderOnScroll();
+  expandPhotos();
 })();
 
 /* ============================================================
