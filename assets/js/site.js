@@ -294,6 +294,58 @@
     whenFirstSeen(blocks, 0.15, function (block) { block.classList.add('is-in'); });
   }
 
+  /* ---------- titles: a camera move as each one arrives ----------
+     Each title's letters become spans (the heading keeps its words for
+     screen readers through aria-label); the moves focus, roll and type take
+     turns down the page, and the stylesheet plays the one named in
+     data-move once the title is first on screen. */
+
+  var TITLE_MOVES = ['focus', 'roll', 'type'];
+
+  function playTitles() {
+    var titles = Array.prototype.slice.call(document.querySelectorAll('.chapter-title, .contact-title'));
+    if (reducedMotion) return;
+    titles.forEach(function (title, index) {
+      var text = title.textContent.trim();
+      title.setAttribute('aria-label', text);
+      title.textContent = '';
+      var letterIndex = 0;
+      text.split(' ').forEach(function (word, w) {
+        if (w) title.appendChild(document.createTextNode(' '));
+        var wordSpan = document.createElement('span');
+        wordSpan.className = 'title-word';
+        wordSpan.setAttribute('aria-hidden', 'true');
+        Array.prototype.forEach.call(word, function (character) {
+          var letter = document.createElement('span');
+          letter.className = 'title-letter';
+          letter.textContent = character;
+          letter.style.setProperty('--i', letterIndex++);
+          wordSpan.appendChild(letter);
+        });
+        title.appendChild(wordSpan);
+      });
+      title.dataset.move = TITLE_MOVES[index % TITLE_MOVES.length];
+      title.classList.add('is-split');
+    });
+    whenFirstSeen(titles, 0.6, function (title) { title.classList.add('is-playing'); });
+  }
+
+  /* ---------- home: the viewfinder's timecode ----------
+     Counts hours:minutes:seconds:frames at 24 frames a second from the
+     moment the page opens, as a camera does once REC is pressed. */
+
+  function runTimecode() {
+    var slot = document.querySelector('.vf-timecode');
+    if (!slot || reducedMotion) return;
+    var start = performance.now();
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    setInterval(function () {
+      var frames = Math.floor((performance.now() - start) / (1000 / 24));
+      var seconds = Math.floor(frames / 24);
+      slot.textContent = two(Math.floor(seconds / 3600)) + ':' + two(Math.floor(seconds / 60) % 60) + ':' + two(seconds % 60) + ':' + two(frames % 24);
+    }, 1000 / 24);
+  }
+
   /* ---------- header: underline the section on screen ---------- */
 
   function underlineCurrentSection() {
@@ -336,6 +388,8 @@
   pinPlacesOnMap();
   openResumeOnClick();
   deterVideoSaving();
+  playTitles();
+  runTimecode();
   revealOnArrival();
   underlineCurrentSection();
   dimHeaderOnScroll();

@@ -150,6 +150,41 @@ img { display: block; max-width: 100%; }
   background: var(--ground);
 }
 .hero-photos { position: absolute; inset: 0; }
+/* The camera's screen over the hero: corner guides, REC with a running
+   timecode (site.js), the settings along the bottom. */
+.viewfinder {
+  position: absolute;
+  inset: calc(var(--bar-h) + 14px) var(--edge) var(--edge);
+  z-index: 3;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: clamp(0.66rem, 0.9vw, 0.82rem);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+  --c: rgba(255, 255, 255, 0.85);
+  background:
+    linear-gradient(var(--c), var(--c)) top left / 34px 2px,
+    linear-gradient(var(--c), var(--c)) top left / 2px 34px,
+    linear-gradient(var(--c), var(--c)) top right / 34px 2px,
+    linear-gradient(var(--c), var(--c)) top right / 2px 34px,
+    linear-gradient(var(--c), var(--c)) bottom left / 34px 2px,
+    linear-gradient(var(--c), var(--c)) bottom left / 2px 34px,
+    linear-gradient(var(--c), var(--c)) bottom right / 34px 2px,
+    linear-gradient(var(--c), var(--c)) bottom right / 2px 34px;
+  background-repeat: no-repeat;
+}
+.vf-top, .vf-bottom { position: absolute; left: 22px; right: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.vf-top { top: 16px; }
+.vf-bottom { bottom: 16px; }
+.vf-rec { display: inline-flex; align-items: center; gap: 8px; }
+.vf-rec::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--record); animation: vf-blink 1s steps(1) infinite; }
+@keyframes vf-blink { 50% { opacity: 0; } }
+.vf-battery { display: inline-flex; align-items: center; gap: 8px; }
+.vf-battery::after { content: ""; width: 22px; height: 10px; border: 1.5px solid currentColor; border-radius: 2px; background: linear-gradient(90deg, currentColor 70%, transparent 70%) 2px 50% / calc(100% - 4px) 5px no-repeat; }
+.vf-bottom span + span { margin-left: 18px; }
+@media (max-width: 600px) {
+  .vf-bottom span:nth-child(n + 3) { display: none; }   /* a phone shows two settings */
+  }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0; transition: opacity 1.2s var(--ease); }
 .hero-photo.is-active { opacity: 1; }
 .hero-text { position: relative; z-index: 4; padding: calc(var(--bar-h) + 7vh) var(--margin) 0; text-align: center; pointer-events: none; }
@@ -270,6 +305,7 @@ img { display: block; max-width: 100%; }
 .hero--live .door-photo { clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0); }
 .hero--live .door-label { opacity: calc((var(--fill) - 0.8) * 5); transition: none; }   /* the buttons come last, once the photos are in; .btn's own fade would flash them on load */   /* .btn fades its opacity, which would show the labels for a moment on load */
 .hero--live:not(.is-split) .doors { pointer-events: none; }
+.hero--live .viewfinder { opacity: calc(1 - var(--p, 0) * 3.5); }
 /* Until site.js picks live or plain, the doors wait, so they never flash over the photo. */
 html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
 .hero--live.is-split .hero-text { visibility: hidden; }   /* faded out: its buttons stop taking clicks */
@@ -291,6 +327,65 @@ html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
   text-transform: uppercase;
 }
 
+/* ---- Titles: each one arrives with a camera move (site.js, playTitles) ----
+   The letters are split into spans; three moves take turns down the page:
+   focus  — a rack focus, each letter pulling from a blur into sharpness
+   roll   — the letters roll up into frame like a slate's numbers
+   type   — typed out behind a blinking cursor, like a title card
+   Then a red playhead line runs under the title once. */
+.chapter-title.is-split, .contact-title.is-split { position: relative; width: fit-content; max-width: 100%; }
+.contact-title.is-split { margin-inline: auto; }
+.title-word { display: inline-block; white-space: nowrap; }
+.title-letter { display: inline-block; }
+html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters do the arriving */
+.is-split[data-move="roll"] .title-word { overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; }
+
+.is-split[data-move="focus"] .title-letter { opacity: 0; filter: blur(14px); transform: scale(1.35); }
+.is-split[data-move="roll"] .title-letter { transform: translateY(110%); }
+.is-split[data-move="type"] .title-letter { opacity: 0; }
+
+.is-split.is-playing .title-letter {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: opacity 0.5s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease);
+  transition-delay: calc(var(--i) * 45ms);
+}
+.is-split[data-move="roll"].is-playing .title-letter { transition-duration: 0.6s; transition-delay: calc(var(--i) * 35ms); transition-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.is-split[data-move="type"].is-playing .title-letter { transition: opacity 0s calc(var(--i) * 70ms); }
+.is-split[data-move="type"]::before {
+  content: "";
+  position: absolute;
+  top: 0.08em;
+  bottom: 0.08em;
+  left: calc(100% + 0.12em);
+  width: 0.08em;
+  background: var(--record);
+  opacity: 0;
+}
+.is-split[data-move="type"].is-playing::before { animation: cursor-blink 0.5s steps(1) 8; }
+@keyframes cursor-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+
+/* The playhead: a red line that runs under the title, then fades. */
+.is-split::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -0.18em;
+  height: 3px;
+  width: 100%;
+  background: var(--record);
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+}
+.is-split.is-playing::after { animation: playhead 1.6s var(--ease) 0.35s; }
+@keyframes playhead {
+  0%   { transform: scaleX(0); opacity: 1; }
+  60%  { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+
 /* Content blocks fade and lift into place the first time they arrive. */
 html.js [data-reveal] {
   opacity: 0;
@@ -304,7 +399,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
   gap: 40px;
-  align-items: end;
+  align-items: start;   /* the film's words sit at its top right */
   margin-top: 72px;
   scroll-margin-top: calc(var(--bar-h) + 24px);
 }
@@ -478,8 +573,9 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
    PAGE TOPS, AND TRAVEL — the map, then each place with its photos and vlogs
    ============================================================ */
 .page-intro { padding-top: calc(var(--bar-h) + 96px); }
-.page-intro .chapter-title { font-size: clamp(3rem, 8vw, 7rem); }
-.page-line { margin: 20px 0 0; max-width: 46ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
+.page-intro .chapter-title { font-size: clamp(2.4rem, 5.5vw, 4.6rem); }
+.page-line { margin: 20px 0 0; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
+@media (min-width: 861px) { .page-intro .page-line { white-space: nowrap; } }   /* one line wherever it fits */
 .road-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
 .places { margin: 48px 0 0; padding: 0; list-style: none; display: grid; gap: 64px; }
 .place { display: grid; gap: 18px; scroll-margin-top: calc(var(--bar-h) + 16px); }
@@ -560,6 +656,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   place-items: center;
   border: 6px solid var(--ink);
   border-radius: 50%;
+  margin: 26px 0;   /* room for its pulsing ring between "Press record" and the title */
 }
 .record-button::before {
   content: "";
@@ -847,6 +944,8 @@ body.modal-lock { overflow: hidden; }
   html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service, .door, .door-photo, .door::after { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
-  .record-button::after, .status-dot { animation: none; }
+  .record-button::after, .status-dot, .vf-rec::before { animation: none; }
+  .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
+  .is-split::before, .is-split::after { display: none; }
   .hero-photo { transition: none; }
 }
