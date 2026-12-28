@@ -133,23 +133,75 @@
   /* ---------- home: the hero splits into three doors ----------
      The hero is a tall section whose stage sticks to the window. Scrolling
      through it sets --p from 0 to 1 on the stage; the stylesheet turns
-     that into the name fading out, the photo pushing in and dimming, and
-     the doors rising into place one after another. Phones and desktops alike; reduced motion
+     that into the name fading out and the photo pushing in and dimming. The
+     doors get .is-in once the name has gone, and the stylesheet plays their
+     entrances while the page holds still for DOORS_LAND_MS, so a fast flick
+     can't skip them; scrolling back up fades them out in one
+     step to the name, and resets them. Phones and desktops alike; reduced motion
      and no scripts keep the plain layout, the doors under the photo. */
+
+  var DOORS_LAND_MS = 1100;       // the last door's --wait plus its move
+  var GLIDE_MS = 400;
+  var DOORS_HOLD_CAP_MS = 2000;   // the longest a trackpad's leftover glide can stretch it
 
   function splitHeroIntoDoors() {
     var hero = document.querySelector('.hero');
     if (!hero) return;
     if (reducedMotion) { hero.classList.add('hero--plain'); return; }
     var stage = hero.querySelector('.hero-stage');
+    var doors = hero.querySelectorAll('.door');
     hero.classList.add('hero--live');
-    var queued = false;
+    var queued = false, landing = false, arrived = false, lastP = 0, lastSwipe = -Infinity;
+    function draw(p) {
+      stage.style.setProperty('--p', p.toFixed(3));
+      hero.classList.toggle('is-split', p > 0.3);   // the name has faded: the doors take the clicks
+    }
+    function noteSwipe() { lastSwipe = performance.now(); }
+    window.addEventListener('wheel', noteSwipe, { passive: true });
+    window.addEventListener('touchmove', noteSwipe, { passive: true });
+
+    // Parks the scroll at one end, the name (0) or the doors (1), and eases
+    // the photo there, holding the page still for holdMs.
+    function glide(p, end, top, holdMs, capMs) {
+      landing = true;
+      lastP = end;
+      var start = performance.now();
+      document.documentElement.classList.add('doors-landing');
+      window.scrollTo({ top: top, behavior: 'instant' });
+      (function step() {
+        var now = performance.now(), held = now - start;
+        draw(p + (end - p) * Math.min(1, held / GLIDE_MS));
+        if (held < holdMs || (now - lastSwipe < 100 && held < capMs)) { requestAnimationFrame(step); return; }
+        landing = false;
+        document.documentElement.classList.remove('doors-landing');
+      })();
+    }
+
     function update() {
       queued = false;
+      if (landing) return;
       var travel = hero.offsetHeight - stage.offsetHeight;   // not innerHeight: it jumps as a phone's address bar hides
-      var p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
-      stage.style.setProperty('--p', p.toFixed(3));
-      hero.classList.toggle('is-split', p > 0.6);   // doors take clicks once they have risen into place
+      var heroTop = hero.getBoundingClientRect().top;
+      var p = Math.min(1, Math.max(0, -heroTop / travel));
+      draw(p);
+      var goingDown = p > lastP, goingUp = p < lastP;
+      lastP = p;
+      // Only for a swipe or wheel: keys, links and a restored position go where they were sent.
+      var swiped = performance.now() - lastSwipe < 1500;
+      if (goingUp && p < (swiped ? 0.9 : 0.45) && arrived && !hero.classList.contains('is-leaving')) {
+        hero.classList.add('is-leaving');
+        setTimeout(function () {   // once the fade is over
+          arrived = false;
+          doors.forEach(function (door) { door.classList.remove('is-in'); });
+        }, 300);
+        if (swiped) glide(p, 0, window.scrollY + heroTop, GLIDE_MS + 50, 0);
+      }
+      if (goingDown && p > 0.3 && !arrived) {
+        arrived = true;
+        hero.classList.remove('is-leaving');
+        doors.forEach(function (door) { door.classList.add('is-in'); });
+        if (swiped) glide(p, 1, window.scrollY + heroTop + travel, DOORS_LAND_MS, DOORS_HOLD_CAP_MS);
+      }
     }
     window.addEventListener('scroll', function () {
       if (queued) return;
