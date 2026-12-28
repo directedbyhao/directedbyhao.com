@@ -167,11 +167,10 @@
   }
 
   /* ---------- home: going through a door ----------
-     The chosen door grows to fill the window, then the page opens and the
-     browser melts one into the other (the stylesheet's @view-transition). A
-     click with a modifier key (a new tab) and reduced motion go straight there. */
-
-  var DOOR_PUSH_MS = 560;
+     The page starts opening at once. The chosen door grows while it loads,
+     and the browser melts one into the other the moment it is ready (the
+     stylesheet's @view-transition), so the animation never adds a wait. A
+     click with a modifier key (a new tab) and reduced motion just go there. */
 
   function pushThroughDoor() {
     var doors = document.querySelector('.doors');
@@ -179,9 +178,7 @@
     doors.addEventListener('click', function (event) {
       var door = event.target.closest('.door');
       if (!door || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
       if (doors.classList.contains('is-chosen')) return;
-      fetch(door.href).catch(function () {});   // so the page is already here when the door has opened
       var box = door.getBoundingClientRect();
       var x = window.innerWidth / 2 - (box.left + box.width / 2);
       var y = window.innerHeight / 2 - (box.top + box.height / 2);
@@ -189,7 +186,11 @@
       door.style.setProperty('--push', 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')');
       door.classList.add('is-picked');
       doors.classList.add('is-chosen');
-      setTimeout(function () { window.location.href = door.href; }, DOOR_PUSH_MS);
+    });
+    // The three pages and their title photos are fetched as the doors come into view.
+    whenFirstSeen([doors], 0, function () {
+      doors.querySelectorAll('.door').forEach(function (door) { fetch(door.href).catch(function () {}); });
+      ['work/dj-senika-backdrop.jpg', 'hero/jeju-coast-at-dusk.jpg'].forEach(function (photo) { new Image().src = 'assets/images/' + photo; });
     });
     // Put back as the page is left, so the Back button finds all three doors.
     window.addEventListener('pagehide', function () {

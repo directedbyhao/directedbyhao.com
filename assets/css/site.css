@@ -301,10 +301,10 @@ img { display: block; max-width: 100%; }
 .choose { position: relative; overflow-x: clip; }
 .choose:has(.is-chosen) { z-index: 150; }
 .doors.is-chosen .door:not(.is-picked) { opacity: 0; transition: opacity 0.3s ease-out; }
-.doors.is-chosen .is-picked { z-index: 1; transform: var(--push); transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1); will-change: transform; }
+.doors.is-chosen .is-picked { z-index: 1; transform: var(--push); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }   /* quickest at the start, so the tap answers at once */
 .doors.is-chosen .is-picked .door-media { animation: none; opacity: 1; }
 .doors.is-chosen .is-picked::before, .doors.is-chosen .is-picked::after { animation: none; opacity: 0; }
-.doors.is-chosen .is-picked .door-text { opacity: 0; transition: opacity 0.2s ease-out; }
+.doors.is-chosen .is-picked .door-text { visibility: hidden; }   /* at once, or it is blown up with the photo */
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -411,7 +411,15 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; animation-timing-function: ease-in-out; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
+/* A chosen door carries on growing over the new page, from wherever it had
+   got to, up to that page's empty window-sized box, then clears. */
+.doors.is-chosen .is-picked,
+body:not([data-title-move="type"])::before { view-transition-name: door; }
+body:not([data-title-move="type"])::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+::view-transition-group(door) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+::view-transition-old(door) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: door-clear 0.5s linear both; }
+@keyframes door-clear { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
 @supports not (view-transition-name: none) {
   html.js body > main, html.js .site-header { animation: page-fade 0.4s linear backwards; }
 }
@@ -936,8 +944,7 @@ body.modal-lock { overflow: hidden; }
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(6, 7, 11, 0.7);
-  backdrop-filter: blur(4px);
+  background: rgba(6, 7, 11, 0.82);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
