@@ -214,7 +214,7 @@ img { display: block; max-width: 100%; }
 .hero-pitch { margin: 14px auto 0; max-width: 36ch; font-size: clamp(1.15rem, 1.7vw, 1.55rem); font-weight: 600; line-height: 1.4; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.8), 0 0 4px rgba(0, 0, 0, 0.5); }
 .hero-socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 22px 0 0; pointer-events: auto; }
 .hero-message { margin: 26px 0 0; pointer-events: auto; }
-.hero-socials .btn { gap: 9px; background: rgba(11, 12, 16, 0.4); backdrop-filter: blur(6px); }
+.hero-socials .btn { gap: 9px; background: rgba(11, 12, 16, 0.6); }
 .social-icon { width: 18px; height: 18px; flex: none; }
 /* The booking status above the name, with a slow pulse. */
 .status-pill {
@@ -231,11 +231,11 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
   text-shadow: none;
 }
-.status-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8; animation: status-pulse 2.2s ease-out infinite; }
+.status-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8; }
+.status-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #7ee2a8; animation: status-pulse 2.2s ease-out infinite; }
 @keyframes status-pulse {
-  0%   { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0.6); }
-  70%  { box-shadow: 0 0 0 9px rgba(126, 226, 168, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(126, 226, 168, 0); }
+  0%        { transform: scale(1); opacity: 0.6; }
+  70%, 100% { transform: scale(3.25); opacity: 0; }
 }
 
 .doors { position: relative; z-index: 1; display: flex; gap: 12px; height: 70vh; margin-top: 30vh; padding: 0 var(--edge) var(--edge); }
@@ -250,7 +250,7 @@ img { display: block; max-width: 100%; }
   filter: grayscale(0.75) brightness(0.7);
   transition: filter 0.5s var(--ease);
 }
-.door-label { position: relative; z-index: 3; background: rgba(11, 12, 16, 0.55); backdrop-filter: blur(6px); }
+.door-label { position: relative; z-index: 3; background: rgba(11, 12, 16, 0.7); }
 /* The viewfinder's four corner marks, shown on the door pointed at. */
 .door::after {
   content: "";
@@ -281,7 +281,7 @@ img { display: block; max-width: 100%; }
    doors rise into the frame one after another, each a solid card that
    tilts up from flat as it comes, so a door's photo, edges and button
    always arrive together. --d is how far one door has come (0 to 1). */
-.hero--live { height: 300vh; height: 300svh; }
+.hero--live { height: 260vh; height: 260svh; }   /* ends just after the last door lands, so the page never seems stuck */
 .hero--live .hero-stage {
   position: sticky;
   top: 0;
@@ -291,8 +291,10 @@ img { display: block; max-width: 100%; }
   --dim: clamp(0, (var(--p, 0) - 0.1) / 0.4, 1);
 }
 .hero--live .hero-text { margin: auto 0; padding-top: var(--bar-h); }   /* centred in the window, below the header */
-.hero--live .hero-text { opacity: calc(1 - var(--p, 0) * 3.5); transform: translateY(calc(var(--p, 0) * -80px)); }
-.hero--live .hero-photos { transform: scale(calc(1 + var(--p, 0) * 0.18)); filter: brightness(calc(1 - var(--dim) * 0.75)) blur(calc(var(--dim) * 6px)); }
+.hero--live .hero-text { opacity: calc(1 - var(--p, 0) * 3.5); transform: translateY(calc(var(--p, 0) * -80px)); will-change: opacity, transform; }
+.hero--live .hero-photos { transform: scale(calc(1 + var(--p, 0) * 0.18)); will-change: transform; }
+/* The dimming is a fading black sheet, which costs a phone nothing per scroll step; a live filter does. */
+.hero--live .hero-photos::after { content: ""; position: absolute; inset: 0; background: #000; opacity: calc(var(--dim) * 0.75); will-change: opacity; }
 .hero--live .doors {
   position: absolute;
   inset: calc(var(--bar-h) + 12px) var(--edge) var(--edge);
@@ -303,7 +305,7 @@ img { display: block; max-width: 100%; }
   perspective: 1400px;
 }
 .hero--live .door {
-  --d: clamp(0, (var(--p, 0) - var(--start)) / 0.32, 1);
+  --d: clamp(0, (var(--p, 0) - var(--start)) / 0.4, 1);
   --start: 0.28;
   border-radius: 6px;
   transform-origin: 50% 100%;
@@ -311,11 +313,11 @@ img { display: block; max-width: 100%; }
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
   will-change: transform;
 }
-.hero--live .door:nth-child(2) { --start: 0.36; }
-.hero--live .door:nth-child(3) { --start: 0.44; }
+.hero--live .door:nth-child(2) { --start: 0.4; }
+.hero--live .door:nth-child(3) { --start: 0.52; }
 .hero--live .door-label { transition: none; }   /* .btn's own opacity fade would flash on load */
 .hero--live:not(.is-split) .doors { pointer-events: none; }
-.hero--live .viewfinder { opacity: calc(1 - var(--p, 0) * 3.5); }
+.hero--live .viewfinder { opacity: calc(1 - var(--p, 0) * 3.5); will-change: opacity; }
 /* Until site.js picks live or plain, the doors wait, so they never flash over the photo. */
 html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
 .hero--live.is-split .hero-text { visibility: hidden; }   /* faded out: its buttons stop taking clicks */
@@ -444,7 +446,7 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 
 /* Every page arrives with a short zoom out of black, the far side of the
    door's zoom. Only with scripts, so nothing waits on them otherwise. */
-html.js body > main, html.js .site-header { animation: page-in 0.7s var(--ease) both; }
+html.js body > main, html.js .site-header { animation: page-in 0.7s var(--ease) backwards; }   /* not both: Safari would keep the whole page in one animated layer */
 @keyframes page-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 
 /* Content blocks fade and lift into place the first time they arrive. */
@@ -582,8 +584,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   position: absolute;
   inset: -60px;
   z-index: -3;
-  background: url("../images/places/osaka/osaka-dotonbori-at-night.jpg") center / cover;
-  filter: blur(22px) brightness(0.36) saturate(1.35);
+  background: url("../images/about/osaka-night-blurred.jpg") center / cover;   /* blurred and dimmed in the file: a live blur this large makes phones stutter */
 }
 #about::after {
   content: "";
@@ -1123,7 +1124,7 @@ body.modal-lock { overflow: hidden; }
   html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service, .door, .door-photo, .door::after { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
-  .record-button::after, .status-dot, .vf-rec::before, html.js body > main, html.js .site-header { animation: none; }
+  .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header { animation: none; }
   .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; animation: none !important; }
   .is-split::before, .is-split::after { display: none; }
   .hero-photo { transition: none; }

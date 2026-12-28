@@ -19,6 +19,7 @@
   if (window.top !== window.self) { document.documentElement.hidden = true; return; }
 
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var touchScreen = window.matchMedia('(pointer: coarse)').matches;
 
   /* ---------- footer year ---------- */
 
@@ -145,7 +146,7 @@
     var queued = false;
     function update() {
       queued = false;
-      var travel = hero.offsetHeight - window.innerHeight;
+      var travel = hero.offsetHeight - stage.offsetHeight;   // not innerHeight: it jumps as a phone's address bar hides
       var p = Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / travel));
       stage.style.setProperty('--p', p.toFixed(3));
       hero.classList.toggle('is-split', p > 0.6);   // doors take clicks once they have risen into place
@@ -406,6 +407,7 @@
        phones   UGC: vertical phone frames floating up like stories
        flights  Travel: a faint map grid, twinkling dots, flight paths
        record   Press record: a live audio waveform and rising specks
+     Drawn at 1x and about 30 frames a second, so scrolling stays smooth.
      EDIT ME: the counts and timings inside each theme. */
 
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -655,7 +657,7 @@
       var ctx = canvas.getContext('2d');
       var width = 0, height = 0;
       function size() {
-        var ratio = Math.min(window.devicePixelRatio || 1, 2);
+        var ratio = Math.min(window.devicePixelRatio || 1, 1);
         width = canvas.offsetWidth; height = canvas.offsetHeight;
         canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -666,11 +668,12 @@
       var running = false, last = 0, clock = 0;
       function frame(now) {
         if (!running) return;
+        requestAnimationFrame(frame);
+        if (now - last < 30) return;
         var dt = Math.min((now - last) / 1000, 0.05);
         last = now; clock += dt * 1000;
         ctx.clearRect(0, 0, width, height);
         theme.step(ctx, clock, dt, width, height);
-        requestAnimationFrame(frame);
       }
       new IntersectionObserver(function (entries) {
         var visible = entries[0].isIntersecting;
@@ -678,7 +681,10 @@
         if (!visible) running = false;
       }).observe(canvas);
       var resizeTimer = null;
-      window.addEventListener('resize', function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(size, 200); });
+      window.addEventListener('resize', function () {
+        if (touchScreen && canvas.offsetWidth === width) return;   // only the address bar hiding or showing
+        clearTimeout(resizeTimer); resizeTimer = setTimeout(size, 200);
+      });
     });
   }
 
@@ -690,8 +696,10 @@
     var slot = document.querySelector('.vf-timecode');
     if (!slot || reducedMotion) return;
     var start = performance.now();
+    var hero = document.querySelector('.hero');
     function two(n) { return (n < 10 ? '0' : '') + n; }
     setInterval(function () {
+      if (hero.getBoundingClientRect().top < -40) return;   // paused once scrolling starts, like the photos
       var frames = Math.floor((performance.now() - start) / (1000 / 24));
       var seconds = Math.floor(frames / 24);
       slot.textContent = two(Math.floor(seconds / 3600)) + ':' + two(Math.floor(seconds / 60) % 60) + ':' + two(seconds % 60) + ':' + two(frames % 24);
