@@ -21,6 +21,11 @@
   var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var touchScreen = window.matchMedia('(pointer: coarse)').matches;
 
+  // Scripted drawing waits while the page is scrolling, so nothing competes with it.
+  var lastScroll = -Infinity;
+  window.addEventListener('scroll', function () { lastScroll = performance.now(); }, { passive: true });
+  function isScrolling() { return performance.now() - lastScroll < 150; }
+
   /* ---------- footer year ---------- */
 
   function fillCopyrightYear() {
@@ -31,8 +36,7 @@
 
   /* ---------- home: the hero photos take turns ----------
      Every HERO_TURN_MS the next .hero-photo takes over; the stylesheet owns
-     the cross-fade. Reduced motion keeps the first photo; scrolling into
-     the doors pauses it. */
+     the cross-fade. Reduced motion keeps the first photo; scrolling pauses it. */
 
   var HERO_TURN_MS = 3000;
 
@@ -42,8 +46,7 @@
     var active = 0;
     var hero = document.querySelector('.hero');
     setInterval(function () {
-      // Paused once the doors start opening, so two photos never blend behind them.
-      if (hero.getBoundingClientRect().top < -40) return;
+      if (isScrolling() || hero.classList.contains('is-off-screen')) return;
       photos[active].classList.remove('is-active');
       active = (active + 1) % photos.length;
       photos[active].classList.add('is-active');
@@ -123,135 +126,119 @@
     Promise.race([fontsReady, timeLimit]).then(function () {
       flickerName(heading, faces);
       setInterval(function () {
-        var box = heading.getBoundingClientRect();
-        if (document.hidden || box.bottom <= 0 || box.top >= window.innerHeight || getComputedStyle(heading.parentNode).opacity < 0.5) return;
+        if (document.hidden || isScrolling() || heading.closest('.is-off-screen')) return;
         flickerName(heading, faces);
       }, FLICKER_EVERY_MS);
     });
   }
 
-  /* ---------- home: the hero splits into three doors ----------
-     The hero is a tall section whose stage sticks to the window. Scrolling
-     through it sets --p from 0 to 1 on the stage; the stylesheet turns
-     that into the name fading out and the photo pushing in and dimming. The
-     doors get .is-in once the name has gone, and the stylesheet plays their
-     entrances while the page holds still for DOORS_LAND_MS, so a fast flick
-     can't skip them; scrolling back up fades them out in one
-     step to the name, and resets them. Phones and desktops alike; reduced motion
-     and no scripts keep the plain layout, the doors under the photo. */
+  /* ---------- home: the door in focus plays its clip ----------
+     The stylesheet's door-focus animation is the clock: each time a door's
+     turn starts, its clip plays from the top and the others stop. A phone
+     that refuses to play (Low Power Mode) keeps showing the photo. */
 
-  var DOORS_LAND_MS = 1100;       // the last door's --wait plus its move
-  var GLIDE_MS = 400;
-  var DOORS_HOLD_CAP_MS = 2000;   // the longest a trackpad's leftover glide can stretch it
-
-  function splitHeroIntoDoors() {
-    var hero = document.querySelector('.hero');
-    if (!hero) return;
-    if (reducedMotion) { hero.classList.add('hero--plain'); return; }
-    var stage = hero.querySelector('.hero-stage');
-    var doors = hero.querySelectorAll('.door');
-    hero.classList.add('hero--live');
-    var queued = false, landing = false, arrived = false, lastP = 0, lastSwipe = -Infinity;
-    function draw(p) {
-      stage.style.setProperty('--p', p.toFixed(3));
-      hero.classList.toggle('is-split', p > 0.3);   // the name has faded: the doors take the clicks
+  function playDoorClips() {
+    var doors = document.querySelector('.doors');
+    if (!doors || reducedMotion) return;
+    var clips = Array.prototype.slice.call(doors.querySelectorAll('.door-clip'));
+    var waiting = null;
+    function play(clip) {
+      clearTimeout(waiting);
+      // Starting a video is the one heavy moment here, so it waits for the scroll to settle.
+      if (isScrolling()) { waiting = setTimeout(play, 150, clip); return; }
+      clips.forEach(function (other) { if (other !== clip) { other.pause(); other.classList.remove('is-playing'); } });
+      clip.currentTime = 0;
+      clip.play().then(function () { clip.classList.add('is-playing'); }).catch(function () {});
     }
-    function noteSwipe() { lastSwipe = performance.now(); }
-    window.addEventListener('wheel', noteSwipe, { passive: true });
-    window.addEventListener('touchmove', noteSwipe, { passive: true });
-
-    // Parks the scroll at one end, the name (0) or the doors (1), and eases
-    // the photo there, holding the page still for holdMs.
-    function glide(p, end, top, holdMs, capMs) {
-      landing = true;
-      lastP = end;
-      var start = performance.now();
-      document.documentElement.classList.add('doors-landing');
-      window.scrollTo({ top: top, behavior: 'instant' });
-      (function step() {
-        var now = performance.now(), held = now - start;
-        draw(p + (end - p) * Math.min(1, held / GLIDE_MS));
-        if (held < holdMs || (now - lastSwipe < 100 && held < capMs)) { requestAnimationFrame(step); return; }
-        landing = false;
-        document.documentElement.classList.remove('doors-landing');
-      })();
+    function onTurn(event) {
+      if (event.animationName === 'door-focus') play(event.target.querySelector('.door-clip'));
     }
-
-    function update() {
-      queued = false;
-      if (landing) return;
-      var travel = hero.offsetHeight - stage.offsetHeight;   // not innerHeight: it jumps as a phone's address bar hides
-      var heroTop = hero.getBoundingClientRect().top;
-      var p = Math.min(1, Math.max(0, -heroTop / travel));
-      draw(p);
-      var goingDown = p > lastP, goingUp = p < lastP;
-      lastP = p;
-      // Only for a swipe or wheel: keys, links and a restored position go where they were sent.
-      var swiped = performance.now() - lastSwipe < 1500;
-      if (goingUp && p < (swiped ? 0.9 : 0.45) && arrived && !hero.classList.contains('is-leaving')) {
-        hero.classList.add('is-leaving');
-        setTimeout(function () {   // once the fade is over
-          arrived = false;
-          doors.forEach(function (door) { door.classList.remove('is-in'); });
-        }, 300);
-        if (swiped) glide(p, 0, window.scrollY + heroTop, GLIDE_MS + 50, 0);
-      }
-      if (goingDown && p > 0.3 && !arrived) {
-        arrived = true;
-        hero.classList.remove('is-leaving');
-        doors.forEach(function (door) { door.classList.add('is-in'); });
-        if (swiped) glide(p, 1, window.scrollY + heroTop + travel, DOORS_LAND_MS, DOORS_HOLD_CAP_MS);
-      }
-    }
-    window.addEventListener('scroll', function () {
-      if (queued) return;
-      queued = true;
-      requestAnimationFrame(update);
-    }, { passive: true });
-    window.addEventListener('resize', update);
-    update();
+    doors.addEventListener('animationstart', onTurn);
+    doors.addEventListener('animationiteration', onTurn);
+    doors.querySelectorAll('.door').forEach(function (door) {
+      door.addEventListener('pointerenter', function (event) {
+        if (event.pointerType === 'mouse') play(door.querySelector('.door-clip'));
+      });
+    });
+    new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) clips.forEach(function (clip) { clip.pause(); });
+      else clips.forEach(function (clip) { if (clip.classList.contains('is-playing')) clip.play().catch(function () {}); });
+    }).observe(doors);
   }
 
-  /* ---------- home: a door zooms into its page ----------
-     A click on a door lifts a copy of it out of the page and grows it to
-     fill the window in full colour, then dips to black and opens the page,
-     which arrives with its own short zoom (the stylesheet's page-in).
-     A click with a modifier key (a new tab) and reduced motion go straight
-     there. Coming back with the browser's Back button removes the copy. */
+  /* ---------- home: going through a door ----------
+     The chosen door grows to fill the window, a shutter closes, and the next
+     page opens it again. A click with a modifier key (a new tab) and reduced
+     motion go straight there. The browser's Back button puts it all back. */
 
-  var DOOR_ZOOM_MS = 750;
+  var DOOR_PUSH_MS = 660;
 
-  function zoomThroughDoors() {
-    if (reducedMotion) return;
-    document.querySelectorAll('.door').forEach(function (door) {
-      door.addEventListener('click', function (event) {
-        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        var box = door.getBoundingClientRect();
-        var zoom = document.createElement('div');
-        zoom.className = 'door-zoom';
-        zoom.setAttribute('aria-hidden', 'true');
-        zoom.appendChild(door.querySelector('.door-photo').cloneNode());
-        var label = door.querySelector('.door-label').cloneNode(true);
-        zoom.appendChild(label);
-        zoom.style.left = box.left + 'px';
-        zoom.style.top = box.top + 'px';
-        zoom.style.width = box.width + 'px';
-        zoom.style.height = box.height + 'px';
-        document.body.appendChild(zoom);
-        zoom.getBoundingClientRect();          // lay out the start before moving
-        zoom.classList.add('is-zooming');
-        zoom.style.left = '0px';
-        zoom.style.top = '0px';
-        zoom.style.width = window.innerWidth + 'px';
-        zoom.style.height = window.innerHeight + 'px';
-        setTimeout(function () { window.location.href = door.href; }, DOOR_ZOOM_MS);
-      });
+  function addShutter() {
+    var shutter = document.createElement('div');
+    shutter.className = 'shutter';
+    shutter.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(shutter);
+    return shutter;
+  }
+
+  function pushThroughDoor() {
+    var doors = document.querySelector('.doors');
+    if (!doors || reducedMotion) return;
+    doors.addEventListener('click', function (event) {
+      var door = event.target.closest('.door');
+      if (!door || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (doors.classList.contains('is-chosen')) return;
+      var box = door.getBoundingClientRect();
+      var x = window.innerWidth / 2 - (box.left + box.width / 2);
+      var y = window.innerHeight / 2 - (box.top + box.height / 2);
+      var scale = Math.max(window.innerWidth / box.width, window.innerHeight / box.height) * 1.04;
+      door.style.setProperty('--push', 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')');
+      door.classList.add('is-picked');
+      doors.classList.add('is-chosen');
+      document.documentElement.classList.add('is-leaving');
+      addShutter();
+      try { sessionStorage.setItem('through-door', '1'); } catch (e) { /* storage off: the page just fades in */ }
+      setTimeout(function () { window.location.href = door.href; }, DOOR_PUSH_MS);
     });
     window.addEventListener('pageshow', function (event) {
       if (!event.persisted) return;
-      document.querySelectorAll('.door-zoom').forEach(function (zoom) { zoom.remove(); });
+      document.documentElement.classList.remove('is-leaving');
+      doors.classList.remove('is-chosen');
+      doors.querySelectorAll('.is-picked').forEach(function (door) { door.classList.remove('is-picked'); });
+      document.querySelectorAll('.shutter').forEach(function (shutter) { shutter.remove(); });
     });
+  }
+
+  function openShutter() {
+    try {
+      if (!sessionStorage.getItem('through-door')) return;
+      sessionStorage.removeItem('through-door');
+    } catch (e) { return; }
+    var shutter = addShutter();
+    shutter.classList.add('is-opening');
+    setTimeout(function () { shutter.remove(); }, 700);
+  }
+
+  /* ---------- home: a refresh starts at the top ----------
+     The browser would otherwise reopen halfway between the photo and the doors. */
+
+  function refreshFromTop() {
+    var visit = performance.getEntriesByType('navigation')[0];
+    if (!document.querySelector('.hero') || !visit || visit.type !== 'reload') return;
+    history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // Back to normal after this load, so Back still returns to the doors.
+    window.addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+  }
+
+  /* ---------- home: the photo and the doors rest while off screen ---------- */
+
+  function pauseOffScreen() {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle('is-off-screen', !entry.isIntersecting); });
+    });
+    document.querySelectorAll('.hero, .choose').forEach(function (section) { observer.observe(section); });
   }
 
   /* ---------- Travel: a pin on the map for every place ----------
@@ -721,7 +708,7 @@
       function frame(now) {
         if (!running) return;
         requestAnimationFrame(frame);
-        if (now - last < 30) return;
+        if (now - last < 30 || isScrolling()) return;
         var dt = Math.min((now - last) / 1000, 0.05);
         last = now; clock += dt * 1000;
         ctx.clearRect(0, 0, width, height);
@@ -751,7 +738,7 @@
     var hero = document.querySelector('.hero');
     function two(n) { return (n < 10 ? '0' : '') + n; }
     setInterval(function () {
-      if (hero.getBoundingClientRect().top < -40) return;   // paused once scrolling starts, like the photos
+      if (isScrolling() || hero.classList.contains('is-off-screen')) return;
       var frames = Math.floor((performance.now() - start) / (1000 / 24));
       var seconds = Math.floor(frames / 24);
       slot.textContent = two(Math.floor(seconds / 3600)) + ':' + two(Math.floor(seconds / 60) % 60) + ':' + two(seconds % 60) + ':' + two(frames % 24);
@@ -839,8 +826,11 @@
   fillCopyrightYear();
   rotateHeroPhotos();
   startNameFlicker();
-  splitHeroIntoDoors();
-  zoomThroughDoors();
+  refreshFromTop();
+  openShutter();
+  playDoorClips();
+  pushThroughDoor();
+  pauseOffScreen();
   pinPlacesOnMap();
   openResumeOnClick();
   deterVideoSaving();

@@ -12,13 +12,13 @@ automatically within a minute or two.
 
 | Path | What it is |
 | ---- | ---------- |
-| `index.html` | The home page: one full-screen photo with the name across it, which splits into three doors (Work, UGC, Travel) as you scroll, then About (with the résumé pop-up) and Contact. |
+| `index.html` | The home page: one full-screen photo with the name across it, then three doors (Work, UGC, Travel), then About (with the résumé pop-up) and Contact. |
 | `work.html` | Work: the client films, the clients, the services, behind the scenes, and how Hao edits. |
 | `ugc.html` | UGC: a grid of Hao's vertical UGC videos (empty until they are in). |
 | `travel.html` | Travel (was Off the road): a map with a pin per place, every place with its photos and vlogs, then Elsewhere for the ones without a pin. |
 | `404.html` | What GitHub shows for a missing address. |
 | `assets/css/site.css` | All the styling (colors, fonts, layout). |
-| `assets/js/site.js` | The motion: the hero splitting into the doors, the map's pins, the arrival fades, the header, the résumé pop-up, the contact form. |
+| `assets/js/site.js` | The motion: the hero photos taking turns, the map's pins, the arrival fades, the header, the résumé pop-up, the contact form. |
 | `assets/images/` | One folder per section: `hero/` (the home page photo), `work/`, `about/`, and `places/` (the world map, a folder per place on Travel, plus `elsewhere/`). A photo that appears in two sections is in both folders. |
 | `assets/resume/` | `hao-bui.pdf`. Replace the file to update the Résumé pop-up. |
 | `assets/video/` | The Work section's films: H.264 MP4s under about 30 MB each, downloaded only when played. |
@@ -122,10 +122,13 @@ sharp on Retina screens. Its shape is the `width`/`height` on its `<img>` in
 the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 `assets/css/site.css`.
 
+**After changing `site.css` or `site.js`** — Raise the number in `?v=6` after
+their names in every page, so no visitor gets the new page with old styles.
+
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
 from the short list at the bottom of the first block. Delete the line that
-starts it: `splitHeroIntoDoors` (the hero splitting into the doors; without it
-the doors sit under the photo), `pinPlacesOnMap` (the pins on Travel's map),
+starts it: `playDoorClips` (the clips in the doors), `pushThroughDoor` (the zoom
+into a chosen door), `pauseOffScreen`, `pinPlacesOnMap` (the pins on Travel's map),
 `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the players'
 right-click guard), `revealOnArrival`, `underlineCurrentSection`,
 `expandPhotos` (Travel's photos opening full screen).

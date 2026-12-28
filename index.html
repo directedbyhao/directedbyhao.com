@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/site.css" />
+  <link rel="stylesheet" href="assets/css/site.css?v=7" />
 </head>
 
 <body data-title-move="type">
@@ -45,15 +45,10 @@
   <main>
 
     <!-- ============================================================
-         HERO, THEN THE THREE DOORS
-         One photo fills the window with the name across the sky. Scrolling
-         splits it into three doors, Work, UGC and Travel, each fading into
-         its own photo (assets/js/site.js, splitHeroIntoDoors). Pointing at a
-         door widens it and frames it with viewfinder corners. Without
-         scripts, or with reduced motion, the doors sit under the photo.
-         EDIT ME: the hero photo, the name, the line under it, the pitch,
-         and each door's photo (stand-ins for now; see
-         assets/images/README.md).
+         HERO
+         One photo fills the window with the name across the sky.
+         EDIT ME: the hero photos, the name, the line under it, the pitch
+         (see assets/images/README.md).
          ============================================================ -->
     <section id="top" class="hero">
       <div class="hero-stage">
@@ -81,21 +76,43 @@
           </p>
           <p class="hero-message"><a class="btn btn-solid btn-record" href="#contact" data-contact-open>Send a message</a></p>
         </div>
-        <nav class="doors" aria-label="Choose a door">
-          <a class="door" href="work.html">
-            <img class="door-photo" src="assets/images/work/vierra-digital.jpg" alt="" width="1200" height="675" fetchpriority="low" />
-            <span class="btn door-label">Work</span>
-          </a>
-          <a class="door" href="ugc.html">
-            <img class="door-photo" src="assets/images/work/rolling-loud.jpg" alt="" width="675" height="1200" fetchpriority="low" />
-            <span class="btn door-label">UGC</span>
-          </a>
-          <a class="door" href="travel.html">
-            <img class="door-photo" src="assets/images/places/jeju/jeju-coast-at-dusk.jpg" alt="" width="1200" height="675" fetchpriority="low" />
-            <span class="btn door-label">Travel</span>
-          </a>
-        </nav>
       </div>
+    </section>
+
+    <!-- ============================================================
+         THE THREE DOORS
+         Work, UGC and Travel, all on screen at once. The camera's focus
+         moves from one to the next: that door brightens, plays its clip and
+         gets the viewfinder corners (the stylesheet, door-focus). Scrolling
+         is never touched.
+         EDIT ME: the title, each door's photo, its line, and its silent
+         clip of about 4 seconds in assets/video/doors/.
+         ============================================================ -->
+    <section id="choose" class="choose">
+      <h2 class="chapter-title" data-reveal>Pick a scene</h2>
+      <nav class="doors" aria-label="Choose a page" data-reveal>
+        <a class="door" href="work.html">
+          <span class="door-media">
+            <img class="door-photo" src="assets/images/work/vierra-digital.jpg" alt="" width="1200" height="675" loading="lazy" />
+            <video class="door-clip" src="assets/video/doors/work.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </span>
+          <span class="door-text"><span class="btn door-label">Work</span><span class="door-line">Films for real clients</span></span>
+        </a>
+        <a class="door" href="ugc.html">
+          <span class="door-media">
+            <img class="door-photo" src="assets/images/work/rolling-loud.jpg" alt="" width="675" height="1200" loading="lazy" />
+            <video class="door-clip" src="assets/video/doors/ugc.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </span>
+          <span class="door-text"><span class="btn door-label">UGC</span><span class="door-line">Vertical videos for brands</span></span>
+        </a>
+        <a class="door" href="travel.html">
+          <span class="door-media">
+            <img class="door-photo" src="assets/images/places/jeju/jeju-coast-at-dusk.jpg" alt="" width="1200" height="675" loading="lazy" />
+            <video class="door-clip" src="assets/video/doors/travel.mp4" muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video>
+          </span>
+          <span class="door-text"><span class="btn door-label">Travel</span><span class="door-line">Places, photos and vlogs</span></span>
+        </a>
+      </nav>
     </section>
 
     <!-- ============================================================
@@ -260,7 +277,7 @@
     </div>
   </div>
 
-  <script src="assets/js/site.js"></script>
+  <script src="assets/js/site.js?v=6"></script>
 
 </body>
 </html>

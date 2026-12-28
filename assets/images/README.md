@@ -1,7 +1,7 @@
 # assets/images/
 
 One folder per section of the site. `hero/skyline.jpg` is the photo that
-fills the home page and splits into the three doors.
+fills the home page.
 
 ## Changing the hero or a door's photo
 
@@ -9,7 +9,7 @@ fills the home page and splits into the three doors.
    it shows, no spaces, like `boston-harbour-at-night.jpg`. The hero goes in
    `hero/`, about 1600px on the long side; a door's photo goes in the folder
    of its page (`work/`, `places/…`), about 1200px.
-2. Open `index.html`, find `HERO, THEN THE THREE DOORS`, and change the
+2. Open `index.html`, find `HERO` or `THE THREE DOORS`, and change the
    filename (and the `width` and `height`) on the `hero-photo` or the
    door's `door-photo`. The door photos there now are stand-ins.
 
@@ -17,7 +17,7 @@ fills the home page and splits into the three doors.
 
 - **The hero: landscape, with sky at the top** for the name to sit in.
 - **A door: anything with its subject in the middle**; each door is a tall
-  strip, so the sides get cropped.
+  strip on a computer and a wide one on a phone, so the edges get cropped.
 - **At least 1200px wide**, or it looks soft on big monitors.
 - **Keep it under ~200KB each** so the page stays fast — export as JPG at
   75 to 80% quality; higher only adds weight. The ones here are 140–190KB.

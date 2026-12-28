@@ -2,8 +2,7 @@
    directedbyhao.com — stylesheet
    Plain CSS, no build step. Start with the variables in :root.
 
-   The home page is one photo that splits into three doors: Work, UGC and
-   Travel. The camera stays in the details: Work plays the films back in
+   The home page is one photo, then three doors: Work, UGC and Travel. The camera stays in the details: Work plays the films back in
    its viewfinder, Services is its menu, About its flip-out screen, and
    Contact its record button. One dark ground; the
    record red is the only strong colour.
@@ -17,6 +16,7 @@
   --muted:      rgba(244, 244, 242, 0.66);
   --line:       rgba(244, 244, 242, 0.14);
   --record:     #e0392e;
+  --line-red:   #e5091a;   /* the home page's title lines and the doors' countdown: a truer red, no orange */
   --select:     #e8572a;   /* the highlighted row of a camera menu */
   --stamp:      #ff9a2e;   /* the date-stamp orange old cameras burned into photos */
   --accent:     var(--record);   /* each page's own colour: titles, pins, dates, the moving background */
@@ -138,10 +138,7 @@ img { display: block; max-width: 100%; }
 }
 
 /* ============================================================
-   HERO, THEN THE THREE DOORS
-   Plain layout (no scripts, reduced motion): the name over the photo, the
-   doors in a row under it. Live (.hero--live, site.js): the stage sticks
-   while the tall section scrolls by, and --p runs 0 → 1 across it.
+   HERO — one screen: the photo, the camera's screen, the name
    ============================================================ */
 .hero { position: relative; }
 .hero-stage {
@@ -191,7 +188,7 @@ img { display: block; max-width: 100%; }
   }
 .hero-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; opacity: 0; transition: opacity 1.2s var(--ease); }
 .hero-photo.is-active { opacity: 1; }
-.hero-text { position: relative; z-index: 4; padding: calc(var(--bar-h) + 7vh) var(--margin) 0; text-align: center; pointer-events: none; }
+.hero-text { position: relative; z-index: 4; margin: auto 0; padding: var(--bar-h) var(--margin) 0; text-align: center; pointer-events: none; }
 /* The name's box is one fixed line; the words (and the font flicker's
    copies, site.js) sit in it centred by transform, so a font swap changes
    their width without moving anything else. */
@@ -238,27 +235,25 @@ img { display: block; max-width: 100%; }
   70%, 100% { transform: scale(3.25); opacity: 0; }
 }
 
-.doors { position: relative; z-index: 1; display: flex; gap: 12px; height: 70vh; margin-top: 30vh; padding: 0 var(--edge) var(--edge); }
-.door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: grid; place-items: center; background: #000; transition: flex-grow 0.5s var(--ease); }
+/* The three doors: rows on a phone, columns on a computer. */
+.choose { display: flex; flex-direction: column; gap: 28px; min-height: 100vh; min-height: 100svh; padding: calc(var(--bar-h) + 28px) var(--edge) var(--edge); }
+.doors { flex: 1; display: flex; gap: 12px; min-height: 420px; }
+.door { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; display: grid; place-items: center; border-radius: 6px; background: #000; }
 .door:hover { text-decoration: none; }
-.door-photo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0.75;   /* dimmed by the black behind it: a live filter would be redrawn on every frame of the zoom */
-  transition: opacity 0.4s;
-}
-.door-label { position: relative; z-index: 3; background: rgba(11, 12, 16, 0.7); }
-/* The viewfinder's four corner marks, shown on the door pointed at. */
+.door-media { position: absolute; inset: 0; opacity: 0.85; }
+.door-photo, .door-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.door-clip { opacity: 0; transition: opacity 0.25s linear; }
+.door-clip.is-playing { opacity: 1; }
+.door-text { position: relative; z-index: 1; display: grid; justify-items: center; gap: 12px; padding: 40px 48px; text-align: center; background: radial-gradient(closest-side, rgba(5, 5, 8, 0.6), transparent); }
+.door-label { padding: 16px 30px; background: rgba(11, 12, 16, 0.75); font-size: 1.1rem; }
+.door-line { font-size: 1rem; font-weight: 600; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9); }
+/* The viewfinder's four corner marks, and the red line that counts a turn. */
 .door::after {
   content: "";
   position: absolute;
-  inset: 16px;
-  z-index: 3;
+  inset: 14px;
+  z-index: 2;
   opacity: 0;
-  transition: opacity 0.3s;
   pointer-events: none;
   --c: rgba(244, 244, 242, 0.9);
   background:
@@ -272,70 +267,51 @@ img { display: block; max-width: 100%; }
     linear-gradient(var(--c), var(--c)) bottom right / 2px 28px;
   background-repeat: no-repeat;
 }
-.door:hover, .door:focus-visible { flex-grow: 1.6; }
-.door:hover .door-photo, .door:focus-visible .door-photo { opacity: 1; }
-.door:hover::after, .door:focus-visible::after { opacity: 1; }
+.door::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line-red); transform: scaleX(0); transform-origin: 0 50%; }
 
-/* Live: the first screen is the photo alone. As --p grows the name lifts
-   away while the camera pushes into the photo and it dims. Then the doors
-   are shot in one by one: each whips in from the opposite side to the last,
-   lands with a camera flash, its corners lock focus and its label pops.
-   site.js adds .is-in once the name has gone; the moves run on their own
-   clock (--wait apart), and site.js holds the page while they land, so a
-   fast scroll can't skip them. Scrolling back up fades all three at once, and they
-   are reset, unseen, to play again. */
-.hero--live { height: 200vh; height: 200svh; }
-html.doors-landing { overflow: hidden; }   /* site.js: no scrolling while the doors land */
-.hero--live .hero-stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  min-height: 0;
-  --dim: clamp(0, (var(--p, 0) - 0.1) / 0.4, 1);
+/* The focus moves door to door, a third of the loop each. Only opacity and
+   transform move, so the phone's graphics chip runs it by itself, apart from
+   the scrolling. Paused off screen (site.js, pauseOffScreen). */
+.doors.is-in .door { --turn: 0s; animation: door-in 0.6s var(--ease) calc(var(--turn) / 25) backwards; }
+.doors.is-in .door:nth-child(2) { --turn: 3.5s; }
+.doors.is-in .door:nth-child(3) { --turn: 7s; }
+.doors.is-in .door-label { animation: door-pop 10.5s var(--ease) var(--turn) infinite backwards; }
+.doors.is-in .door-media { animation: door-focus 10.5s linear var(--turn) infinite backwards; }
+.doors.is-in .door::after { animation: door-corners 10.5s linear var(--turn) infinite backwards; }
+.doors.is-in .door::before { animation: door-count 10.5s linear var(--turn) infinite backwards; }
+@keyframes door-in { from { transform: translateY(48px); } }
+@keyframes door-focus { 0% { opacity: 0.45; transform: scale(1); } 4%, 31% { opacity: 1; } 33.3% { transform: scale(1.08); } 37%, 100% { opacity: 0.45; transform: scale(1); } }
+@keyframes door-pop { 0% { transform: scale(1); } 2.5% { transform: scale(1.18); } 5%, 31% { transform: scale(1.08); } 35%, 100% { transform: scale(1); } }
+@keyframes door-corners { 0% { opacity: 0; transform: scale(1.12); } 3%, 31% { opacity: 1; transform: scale(1); } 34%, 100% { opacity: 0; transform: scale(1); } }
+@keyframes door-count { 0% { opacity: 1; transform: scaleX(0); } 31% { opacity: 1; transform: scaleX(1); } 34%, 100% { opacity: 0; transform: scaleX(1); } }
+.is-off-screen, .is-off-screen *, .is-off-screen *::before, .is-off-screen *::after { animation-play-state: paused !important; }
+
+/* Pointing at a door, or tabbing to it, takes the focus over. */
+@media (hover: hover) {
+  .doors:hover .door-media { animation: none; opacity: 0.45; }
+  .doors:hover .door::before, .doors:hover .door::after { animation: none; }
+  .doors .door:hover .door-media { opacity: 1; }
+  .doors .door:hover::after { opacity: 1; }
 }
-.hero--live .hero-text { margin: auto 0; padding-top: var(--bar-h); }   /* centred in the window, below the header */
-.hero--live .hero-text { opacity: calc(1 - var(--p, 0) * 3.5); transform: translateY(calc(var(--p, 0) * -80px)); will-change: opacity, transform; }
-.hero--live .hero-photos { transform: scale(calc(1 + var(--p, 0) * 0.18)); will-change: transform; }
-/* The dimming is a fading black sheet, which costs a phone nothing per scroll step; a live filter does. */
-.hero--live .hero-photos::after { content: ""; position: absolute; inset: 0; background: #000; opacity: calc(var(--dim) * 0.75); will-change: opacity; }
-.hero--live .doors {
-  position: absolute;
-  inset: calc(var(--bar-h) + 12px) var(--edge) var(--edge);
-  height: auto;
-  margin: 0;
-  padding: 0;
-  gap: 12px;
-  will-change: opacity;
-}
-.hero--live .door {
-  border-radius: 6px;
-  will-change: transform;
-}
-.hero--live .door-photo { will-change: transform; }
-/* Only on .is-in: a door leaves without moving. */
-.hero--live .door.is-in { transition: flex-grow 0.5s var(--ease), transform 0.7s cubic-bezier(0.2, 1.2, 0.35, 1) var(--wait); }
-.hero--live .door.is-in .door-photo { transition: opacity 0.4s, transform 1.2s var(--ease) var(--wait); }
-.hero--live .door.is-in .door-label { transition: transform 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--wait) + 0.35s); }
-.hero--live .door.is-in::after { transition: opacity 0.2s calc(var(--wait) + 0.3s), transform 0.4s var(--ease) calc(var(--wait) + 0.3s); }
-.hero--live .door.is-in::after { opacity: 1; }
-.hero--live .door::before { content: ""; position: absolute; inset: 0; z-index: 2; background: #fff; opacity: 0; pointer-events: none; }
-.hero--live .door.is-in::before { animation: door-flash 0.6s ease-out calc(var(--wait) + 0.2s); }
-@keyframes door-flash { 0% { opacity: 0; } 12% { opacity: 0.6; } 100% { opacity: 0; } }
-/* Where a door waits. Not tied to .hero--live, so it never slides away on load. */
-.door { --from: 0, -125%; --tilt: -7deg; --wait: 0s; }
-.door:nth-child(2) { --from: 0, 125%; --tilt: 7deg; --wait: 0.2s; }
-.door:nth-child(3) { --wait: 0.4s; }
-html.js .hero:not(.hero--plain) .door:not(.is-in) { transform: translate(var(--from)) rotate(var(--tilt)); }
-html.js .hero:not(.hero--plain) .door:not(.is-in) .door-photo { transform: scale(1.4); }
-html.js .hero:not(.hero--plain) .door:not(.is-in) .door-label { transform: scale(0); }
-html.js .hero:not(.hero--plain) .door:not(.is-in)::after { transform: scale(1.25); }
-.hero--live:not(.is-split) .doors { pointer-events: none; }
-.hero--live.is-leaving .doors { opacity: 0; pointer-events: none; transition: opacity 0.25s linear; }   /* scrolling back up: one plain fade */
-.hero--live .viewfinder { opacity: calc(1 - var(--p, 0) * 3.5); will-change: opacity; }
-/* Until site.js picks live or plain, the doors wait, so they never flash over the photo. */
-html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
-.hero--live.is-split .hero-text { visibility: hidden; }   /* faded out: its buttons stop taking clicks */
+.doors .door:focus-visible .door-media { animation: none; opacity: 1; }
+.doors .door:focus-visible::after { animation: none; opacity: 1; }
+
+/* Chosen: the camera pushes into the door until it fills the window (site.js
+   sets --push), a shutter closes over it, and opens on the next page. */
+html.is-leaving { overflow: hidden; }
+html.is-leaving .choose { position: relative; z-index: 150; }
+.doors.is-chosen .door:not(.is-picked) { opacity: 0; transition: opacity 0.2s linear; }
+.doors.is-chosen .is-picked { z-index: 1; transform: var(--push); transition: transform 0.6s cubic-bezier(0.6, 0, 0.3, 1); }
+.doors.is-chosen .is-picked .door-media { animation: none; opacity: 1; }
+.doors.is-chosen .is-picked::before, .doors.is-chosen .is-picked::after { animation: none; opacity: 0; }
+.doors.is-chosen .is-picked .door-text { opacity: 0; transition: opacity 0.25s linear; }
+.shutter { position: fixed; inset: 0; z-index: 300; overflow: hidden; pointer-events: none; }
+.shutter::before, .shutter::after { content: ""; position: absolute; left: 0; right: 0; height: 51%; background: #000; animation: shutter-top 0.22s ease-in 0.42s both; }
+.shutter::before { top: 0; }
+.shutter::after { bottom: 0; animation-name: shutter-bottom; }
+.shutter.is-opening::before, .shutter.is-opening::after { animation-duration: 0.45s; animation-delay: 0.1s; animation-direction: reverse; }
+@keyframes shutter-top { from { transform: translateY(-100%); } }
+@keyframes shutter-bottom { from { transform: translateY(100%); } }
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -364,6 +340,7 @@ html.js .hero:not(.hero--live):not(.hero--plain) .doors { visibility: hidden; }
 html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters do the arriving */
 
 /* type: typed out behind a blinking red cursor */
+.is-split[data-move="type"] { --accent: var(--line-red); }
 .is-split[data-move="type"] .title-letter { opacity: 0; }
 .is-split[data-move="type"].is-playing .title-letter { opacity: 1; transition: opacity 0s calc(var(--i) * 70ms); }
 .is-split[data-move="type"]::before {
@@ -435,33 +412,10 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
   100% { transform: scaleX(1); opacity: 0; }
 }
 
-/* ---- Going through a door (site.js, zoomThroughDoors) ----
-   The copy grows from the door to the whole window as its photo comes to
-   full colour, the label lifts away, and the last moment dips to black. */
-.door-zoom {
-  position: fixed;
-  z-index: 200;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  background: #000;
-  pointer-events: none;
-}
-.door-zoom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.75; }
-.door-zoom .door-label { position: relative; z-index: 1; }
-.door-zoom::after { content: ""; position: absolute; inset: 0; background: #000; opacity: 0; }
-.door-zoom.is-zooming {
-  border-radius: 0;
-  transition: left 0.6s var(--ease), top 0.6s var(--ease), width 0.6s var(--ease), height 0.6s var(--ease), border-radius 0.6s var(--ease);
-}
-.door-zoom.is-zooming img { opacity: 1; transform: scale(1.08); transition: opacity 0.5s var(--ease), transform 0.75s var(--ease); }
-.door-zoom.is-zooming .door-label { opacity: 0; transform: scale(1.6); transition: opacity 0.35s, transform 0.45s var(--ease); }
-.door-zoom.is-zooming::after { opacity: 1; transition: opacity 0.2s ease-in 0.55s; }
 
-/* Every page arrives with a short zoom out of black, the far side of the
-   door's zoom. Only with scripts, so nothing waits on them otherwise. */
-html.js body > main, html.js .site-header { animation: page-in 0.7s var(--ease) backwards; }   /* not both: Safari would keep the whole page in one animated layer */
+/* Every page fades in from black. Only with scripts, so nothing waits on them otherwise. */
+html.js body > main, html.js .site-header { animation: page-fade 0.4s linear backwards; }   /* not both: Safari would keep the whole page in one animated layer */
+@keyframes page-fade { from { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 
 /* Content blocks fade and lift into place the first time they arrive. */
@@ -1122,12 +1076,11 @@ body.modal-lock { overflow: hidden; }
   .tabs a { font-size: 0.7rem; letter-spacing: 0.06em; line-height: var(--bar-h); }
   .site-header .brand { font-size: 0.84rem; letter-spacing: 0; }
   .chapter { padding-top: 88px; }
-  /* The doors stack as three wide frames, and come in from the sides. */
+  .choose { gap: 18px; padding-top: calc(var(--bar-h) + 18px); }
+  .choose .chapter-title { font-size: 1.6rem; }
   .doors { flex-direction: column; }
-  .door { --from: -115%, 0; }
-  .door:nth-child(2) { --from: 115%, 0; }
-  .door-photo, .door-zoom img { opacity: 0.85; object-position: 50% 14%; }
-  .hero .door { place-items: end start; padding: 28px; }   /* the label sits in the corner, clear of faces */
+  .door-photo, .door-clip { object-position: 50% 20%; }
+  .hero-name { text-shadow: 0 0 18px rgba(255, 255, 255, 0.55); }   /* the wide glows are slow to redraw at each font swap */
   .service { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
   .about-facts > div { grid-template-columns: 1fr; gap: 2px; }
   .place-media, .places .place .place-media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
@@ -1141,10 +1094,10 @@ body.modal-lock { overflow: hidden; }
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service, .door, .door-photo, .door::after { transition: none; }
+  html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
-  .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header { animation: none; }
+  .doors .door, .doors .door-media, .doors .door-label, .doors .door::before, .doors .door::after, .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header { animation: none !important; }
   .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; animation: none !important; }
   .is-split::before, .is-split::after { display: none; }
   .hero-photo { transition: none; }
