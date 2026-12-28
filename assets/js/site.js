@@ -167,19 +167,11 @@
   }
 
   /* ---------- home: going through a door ----------
-     The chosen door grows to fill the window, a shutter closes, and the next
-     page opens it again. A click with a modifier key (a new tab) and reduced
-     motion go straight there. The browser's Back button puts it all back. */
+     The chosen door grows to fill the window, then the page opens and the
+     browser melts one into the other (the stylesheet's @view-transition). A
+     click with a modifier key (a new tab) and reduced motion go straight there. */
 
-  var DOOR_PUSH_MS = 660;
-
-  function addShutter() {
-    var shutter = document.createElement('div');
-    shutter.className = 'shutter';
-    shutter.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(shutter);
-    return shutter;
-  }
+  var DOOR_PUSH_MS = 560;
 
   function pushThroughDoor() {
     var doors = document.querySelector('.doors');
@@ -189,6 +181,7 @@
       if (!door || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
       if (doors.classList.contains('is-chosen')) return;
+      fetch(door.href).catch(function () {});   // so the page is already here when the door has opened
       var box = door.getBoundingClientRect();
       var x = window.innerWidth / 2 - (box.left + box.width / 2);
       var y = window.innerHeight / 2 - (box.top + box.height / 2);
@@ -196,28 +189,13 @@
       door.style.setProperty('--push', 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')');
       door.classList.add('is-picked');
       doors.classList.add('is-chosen');
-      document.documentElement.classList.add('is-leaving');
-      addShutter();
-      try { sessionStorage.setItem('through-door', '1'); } catch (e) { /* storage off: the page just fades in */ }
       setTimeout(function () { window.location.href = door.href; }, DOOR_PUSH_MS);
     });
-    window.addEventListener('pageshow', function (event) {
-      if (!event.persisted) return;
-      document.documentElement.classList.remove('is-leaving');
+    // Put back as the page is left, so the Back button finds all three doors.
+    window.addEventListener('pagehide', function () {
       doors.classList.remove('is-chosen');
       doors.querySelectorAll('.is-picked').forEach(function (door) { door.classList.remove('is-picked'); });
-      document.querySelectorAll('.shutter').forEach(function (shutter) { shutter.remove(); });
     });
-  }
-
-  function openShutter() {
-    try {
-      if (!sessionStorage.getItem('through-door')) return;
-      sessionStorage.removeItem('through-door');
-    } catch (e) { return; }
-    var shutter = addShutter();
-    shutter.classList.add('is-opening');
-    setTimeout(function () { shutter.remove(); }, 700);
   }
 
   /* ---------- home: a refresh starts at the top ----------
@@ -442,9 +420,7 @@
      screen; reduced motion draws one still frame. Colours come from the
      page's --accent-rgb, so each page's background matches its titles.
        bokeh    About: out-of-focus lights, film-strip meteors, flashes
-       film     Work: an old projector, with scratches, dust and strips
        phones   UGC: vertical phone frames floating up like stories
-       flights  Travel: a faint map grid, twinkling dots, flight paths
        record   Press record: a live audio waveform and rising specks
      Drawn at 1x and about 30 frames a second, so scrolling stays smooth.
      EDIT ME: the counts and timings inside each theme. */
@@ -540,33 +516,6 @@
       };
     },
 
-    film: function (accent) {
-      var scratches = [], dust = [];
-      var strips = makeStrips([accent, '244, 244, 242'], [3000, 6500]);
-      return {
-        seed: function () {},
-        step: function (ctx, t, dt, w, h) {
-          if (Math.random() < 0.06) scratches.push({ x: rand(0, w), life: rand(0.15, 0.5), drift: rand(-20, 20) });
-          if (Math.random() < 0.35) dust.push({ x: rand(0, w), y: rand(0, h), r: rand(0.6, 2.2), life: rand(0.05, 0.14), hair: Math.random() < 0.2 });
-          ctx.lineWidth = 1;
-          scratches = scratches.filter(function (scratch) {
-            scratch.life -= dt; scratch.x += scratch.drift * dt;
-            ctx.strokeStyle = 'rgba(244, 244, 242, 0.08)';
-            ctx.beginPath(); ctx.moveTo(scratch.x, 0); ctx.lineTo(scratch.x + rand(-1, 1), h); ctx.stroke();
-            return scratch.life > 0;
-          });
-          dust = dust.filter(function (speck) {
-            speck.life -= dt;
-            ctx.fillStyle = ctx.strokeStyle = 'rgba(244, 244, 242, 0.22)';
-            if (speck.hair) { ctx.beginPath(); ctx.moveTo(speck.x, speck.y); ctx.quadraticCurveTo(speck.x + 8, speck.y - 6, speck.x + 14, speck.y + 3); ctx.stroke(); }
-            else { ctx.beginPath(); ctx.arc(speck.x, speck.y, speck.r, 0, 6.3); ctx.fill(); }
-            return speck.life > 0;
-          });
-          strips(ctx, t, dt, w, h);
-        }
-      };
-    },
-
     phones: function (accent) {
       var frames = [], sparks = [];
       function phone(w, h, anywhere) {
@@ -603,60 +552,6 @@
             ctx.moveTo(spark.x, spark.y - spark.size); ctx.lineTo(spark.x, spark.y + spark.size);
             ctx.stroke();
             return spark.life > 0 && spark.y > -10;
-          });
-        }
-      };
-    },
-
-    flights: function (accent) {
-      var stars = [], flights = [], pings = [], next = 600;
-      return {
-        seed: function (w, h) { stars = []; for (var i = 0; i < 70; i++) stars.push({ x: rand(0, w), y: rand(0, h), r: rand(0.6, 1.6), phase: rand(0, 6.3) }); },
-        step: function (ctx, t, dt, w, h) {
-          ctx.strokeStyle = 'rgba(' + accent + ', 0.05)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          for (var gx = 1; gx < 12; gx++) { var x = gx * w / 12; ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + (x - w / 2) * 0.12, h / 2, x, h); }   // meridians
-          for (var gy = 1; gy < 7; gy++) { var y = gy * h / 7; ctx.moveTo(0, y); ctx.lineTo(w, y); }
-          ctx.stroke();
-          stars.forEach(function (star) {
-            ctx.fillStyle = 'rgba(244, 244, 242,' + (0.12 + 0.18 * (0.5 + 0.5 * Math.sin(t / 700 + star.phase))) + ')';
-            ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, 6.3); ctx.fill();
-          });
-          if (t > next) {
-            var from = { x: rand(0.05, 0.95) * w, y: rand(0.15, 0.9) * h };
-            var to = { x: rand(0.05, 0.95) * w, y: rand(0.15, 0.9) * h };
-            var lift = Math.hypot(to.x - from.x, to.y - from.y) * 0.35;
-            flights.push({ from: from, to: to, via: { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - lift }, p: 0, speed: rand(0.18, 0.3), fade: 1 });
-            next = t + rand(1400, 3200);
-          }
-          function at(f, p) {
-            var q = 1 - p;
-            return { x: q * q * f.from.x + 2 * q * p * f.via.x + p * p * f.to.x, y: q * q * f.from.y + 2 * q * p * f.via.y + p * p * f.to.y };
-          }
-          flights = flights.filter(function (f) {
-            if (f.p < 1) { f.p = Math.min(1, f.p + f.speed * dt); if (f.p === 1) pings.push({ x: f.to.x, y: f.to.y, life: 1 }); }
-            else f.fade -= dt * 0.8;
-            ctx.setLineDash([4, 6]);
-            ctx.strokeStyle = 'rgba(' + accent + ',' + 0.45 * f.fade + ')';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            for (var k = 0; k <= 40; k++) { var point = at(f, f.p * k / 40); if (k) ctx.lineTo(point.x, point.y); else ctx.moveTo(point.x, point.y); }
-            ctx.stroke();
-            ctx.setLineDash([]);
-            if (f.p < 1) {
-              var head = at(f, f.p);
-              ctx.fillStyle = 'rgba(' + accent + ', 0.95)';
-              ctx.beginPath(); ctx.arc(head.x, head.y, 3, 0, 6.3); ctx.fill();
-            }
-            return f.fade > 0;
-          });
-          pings = pings.filter(function (ping) {
-            ping.life -= dt * 0.9;
-            ctx.strokeStyle = 'rgba(' + accent + ',' + 0.6 * ping.life + ')';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(ping.x, ping.y, 4 + (1 - ping.life) * 26, 0, 6.3); ctx.stroke();
-            return ping.life > 0;
           });
         }
       };
@@ -827,7 +722,6 @@
   rotateHeroPhotos();
   startNameFlicker();
   refreshFromTop();
-  openShutter();
   playDoorClips();
   pushThroughDoor();
   pauseOffScreen();

@@ -122,7 +122,7 @@ sharp on Retina screens. Its shape is the `width`/`height` on its `<img>` in
 the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 `assets/css/site.css`.
 
-**After changing `site.css` or `site.js`** — Raise the number in `?v=6` after
+**After changing `site.css` or `site.js`** — Raise the number in `?v=8` after
 their names in every page, so no visitor gets the new page with old styles.
 
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started

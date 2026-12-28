@@ -297,21 +297,14 @@ img { display: block; max-width: 100%; }
 .doors .door:focus-visible::after { animation: none; opacity: 1; }
 
 /* Chosen: the camera pushes into the door until it fills the window (site.js
-   sets --push), a shutter closes over it, and opens on the next page. */
-html.is-leaving { overflow: hidden; }
-html.is-leaving .choose { position: relative; z-index: 150; }
-.doors.is-chosen .door:not(.is-picked) { opacity: 0; transition: opacity 0.2s linear; }
-.doors.is-chosen .is-picked { z-index: 1; transform: var(--push); transition: transform 0.6s cubic-bezier(0.6, 0, 0.3, 1); }
+   sets --push), and the next page melts in over it. */
+.choose { position: relative; overflow-x: clip; }
+.choose:has(.is-chosen) { z-index: 150; }
+.doors.is-chosen .door:not(.is-picked) { opacity: 0; transition: opacity 0.3s ease-out; }
+.doors.is-chosen .is-picked { z-index: 1; transform: var(--push); transition: transform 0.6s cubic-bezier(0.5, 0, 0.15, 1); will-change: transform; }
 .doors.is-chosen .is-picked .door-media { animation: none; opacity: 1; }
 .doors.is-chosen .is-picked::before, .doors.is-chosen .is-picked::after { animation: none; opacity: 0; }
-.doors.is-chosen .is-picked .door-text { opacity: 0; transition: opacity 0.25s linear; }
-.shutter { position: fixed; inset: 0; z-index: 300; overflow: hidden; pointer-events: none; }
-.shutter::before, .shutter::after { content: ""; position: absolute; left: 0; right: 0; height: 51%; background: #000; animation: shutter-top 0.22s ease-in 0.42s both; }
-.shutter::before { top: 0; }
-.shutter::after { bottom: 0; animation-name: shutter-bottom; }
-.shutter.is-opening::before, .shutter.is-opening::after { animation-duration: 0.45s; animation-delay: 0.1s; animation-direction: reverse; }
-@keyframes shutter-top { from { transform: translateY(-100%); } }
-@keyframes shutter-bottom { from { transform: translateY(100%); } }
+.doors.is-chosen .is-picked .door-text { opacity: 0; transition: opacity 0.2s ease-out; }
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -413,8 +406,15 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 }
 
 
-/* Every page fades in from black. Only with scripts, so nothing waits on them otherwise. */
-html.js body > main, html.js .site-header { animation: page-fade 0.4s linear backwards; }   /* not both: Safari would keep the whole page in one animated layer */
+/* From one page to the next the browser melts the old into the new, tabs and
+   doors alike. One that can't fades the new page in instead. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.5s; animation-timing-function: ease-in-out; }
+@supports not (view-transition-name: none) {
+  html.js body > main, html.js .site-header { animation: page-fade 0.4s linear backwards; }
+}
 @keyframes page-fade { from { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 
@@ -564,8 +564,15 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   pointer-events: none;
 }
 .about-sky { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
-/* The moving background behind a whole page (Work, UGC, Travel) and behind
-   the Press record footer on every page (site.js, the skies). */
+/* Hao's own photo behind the title on Work and Travel. It scrolls away with
+   the title, fading into the page's ground, and costs nothing after that. */
+.page-photo { position: absolute; top: 0; left: 0; right: 0; z-index: -1; height: 80vh; height: 80svh; overflow: hidden; pointer-events: none; }
+.page-photo img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; animation: photo-settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11, 12, 16, 0.25), rgba(11, 12, 16, 0.35) 40%, var(--ground)); }
+.page-photo ~ main .page-intro .page-line { color: var(--ink); }
+@keyframes photo-settle { from { transform: scale(1.08); } }
+/* The moving background behind UGC, and behind the Press record footer on
+   every page (site.js, the skies). */
 .page-sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .contact { isolation: isolate; }
 .contact-sky { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
@@ -1097,7 +1104,7 @@ body.modal-lock { overflow: hidden; }
   html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .modal-box { transform: none; }
-  .doors .door, .doors .door-media, .doors .door-label, .doors .door::before, .doors .door::after, .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header { animation: none !important; }
+  .doors .door, .doors .door-media, .doors .door-label, .doors .door::before, .doors .door::after, .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header, .page-photo img { animation: none !important; }
   .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; animation: none !important; }
   .is-split::before, .is-split::after { display: none; }
   .hero-photo { transition: none; }
