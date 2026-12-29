@@ -141,10 +141,17 @@ img { display: block; max-width: 100%; }
 }
 .tabs a:hover { color: var(--ink); text-decoration: none; }
 .tabs a[aria-current] {
+  position: relative;
   color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 6px;
-  text-decoration-thickness: 1.5px;
+}
+.tabs a[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + 0.8em);
+  height: 1.5px;
+  background: currentColor;
 }
 
 /* ============================================================
@@ -433,12 +440,21 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; animation-timing-function: ease-out; }
-/* Between tabs the header stays where it is and only the page under it
-   changes; through a door it belongs to the page that opens. */
+/* Between tabs the page fades away before the next one rises into place, so
+   their words never show through each other. The header stays where it is and
+   the underline glides to the new tab; through a door the header belongs to
+   the page that opens. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root) { mix-blend-mode: normal; animation: page-leave 0.15s ease-out both; }
+::view-transition-new(root) { mix-blend-mode: normal; animation: page-arrive 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.13s both; }
+@keyframes page-leave { to { opacity: 0; } }
+@keyframes page-arrive { from { opacity: 0; transform: translateY(22px); } }
 html:not(.via-door) .site-header { view-transition-name: header; }
+html:not(.via-door) .tabs a[aria-current]::after { view-transition-name: underline; }
 html:has(.doors .is-picked) .site-header { view-transition-name: none; }
-::view-transition-group(header), ::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.12s; }
+::view-transition-old(header), ::view-transition-old(underline) { display: none; }   /* only the new one, solid: a cross-fade would dim them */
+::view-transition-new(header), ::view-transition-new(underline) { animation: none; mix-blend-mode: normal; }
+::view-transition-group(underline) { animation-duration: 0.45s; animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1); }
 /* Through a door: the door's frame opens out to the edges of the window with
    the new page already inside it. Nothing is enlarged, so nothing goes soft:
    the page is only uncovered, and the door's picture fades at its own size.

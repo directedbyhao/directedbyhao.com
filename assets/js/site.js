@@ -200,11 +200,10 @@
      Each tab is its own page. Once this one has settled, the others and their
      title photos are fetched into the browser's cache, so a tap has nothing to
      wait for. GitHub lets a page be reused for 10 minutes, so coming back to
-     the site after that fetches them again. The underline moves at the tap. */
+     the site after that fetches them again. */
 
   function readyTheTabs() {
     var links = Array.prototype.slice.call(document.querySelectorAll('.site-header a:not([data-contact-open]):not([aria-current])'));
-    var current = document.querySelector('.tabs [aria-current]');
     var fetchedAt = 0;
     function fetchPages() {
       if (document.hidden || Date.now() - fetchedAt < 540000) return;
@@ -214,17 +213,6 @@
     }
     window.addEventListener('load', function () { setTimeout(fetchPages, 600); });
     document.addEventListener('visibilitychange', fetchPages);
-
-    function underline(tab) {
-      document.querySelectorAll('.tabs [aria-current]').forEach(function (other) { other.removeAttribute('aria-current'); });
-      if (tab) tab.setAttribute('aria-current', 'page');
-    }
-    links.forEach(function (link) {
-      link.addEventListener('click', function (event) {
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey) underline(link.closest('.tabs') && link);
-      });
-    });
-    window.addEventListener('pageshow', function (event) { if (event.persisted) underline(current); });     // the Back button
   }
 
   /* ---------- home: a refresh starts at the top ----------
