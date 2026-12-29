@@ -719,17 +719,19 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
 .road-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
 /* Edits: widescreen, the newest one across the whole row, words on the picture. */
 .edits { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.edits li { min-width: 0; scroll-margin-top: calc(var(--bar-h) + 16px); }
+.edits li { min-width: 0; scroll-margin-top: calc(var(--bar-h) + 16px); box-shadow: 0 16px 0 var(--ground); }   /* covers the gap below, or the background's outlines poke out from under a tile like stray lines */
 .edits li:first-child { grid-column: 1 / -1; }
 .edit { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; color: var(--ink); }
 .edits li:first-child .edit { aspect-ratio: 21 / 9; }
+/* The shade runs 2px past the tile: ending on the same edge, Safari leaves a
+   thin line of bare video under it. */
 .edit:hover { text-decoration: none; }
 .edit > img, .edit-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .edit-clip { opacity: 0; transition: opacity 0.25s linear; }
 .edit-clip.is-playing { opacity: 1; }
-.edit-text { position: absolute; inset: auto 0 0; display: grid; gap: 4px; padding: 90px 20px 18px; background: linear-gradient(transparent, rgba(5, 5, 8, 0.88)); }
+.edit-text { position: absolute; inset: auto -2px -2px; display: grid; gap: 4px; padding: 90px 22px 20px; background: linear-gradient(transparent, rgba(5, 5, 8, 0.88)); }
 .edit-title { font-size: 1.15rem; font-stretch: 112%; line-height: 1.15; }
-.edits li:first-child .edit-text { padding: 140px 32px 28px; }
+.edits li:first-child .edit-text { padding: 140px 34px 30px; }
 .edits li:first-child .edit-title { font-size: clamp(1.7rem, 3.6vw, 3.1rem); }
 .edit .media-when { margin: 0; color: rgba(244, 244, 242, 0.8); }
 .edit-watch { margin-top: 4px; font-size: 0.85rem; font-weight: 600; color: var(--accent); }
@@ -1139,7 +1141,7 @@ body.modal-lock { overflow: hidden; }
   .about-facts > div { grid-template-columns: 1fr; gap: 2px; }
   .edits { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .edits li:first-child .edit { aspect-ratio: 4 / 3; }
-  .edits li:first-child .edit-text { padding: 100px 18px 18px; }
+  .edits li:first-child .edit-text { padding: 100px 20px 20px; }
   .place-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .place-list .place-all { grid-column: span 2; }
   .place-list .place-all a { aspect-ratio: auto; height: 100%; }
