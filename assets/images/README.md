@@ -36,6 +36,8 @@ fills the home page.
   `places/elsewhere/` for the ones without a pin. Around 1200px on the long
   side; every file is listed in `travel.html`, and a door on the home page may
   borrow one, so a photo removed here may need removing there too.
+- `icon/app-icon.png` — the icon on a phone's home screen and in browser tabs:
+  180 × 180, square, no transparency (the phone rounds the corners).
 - `about/hao.png` — the cut-out of Hao on the flip-out screen in About;
   transparent background. Its proportions are the `width` and `height` on its
   `<img>` in `index.html`; see the README's "Change the About photo".
