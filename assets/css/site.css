@@ -450,7 +450,7 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 @keyframes page-leave { to { opacity: 0; } }
 @keyframes page-arrive { from { opacity: 0; transform: translateY(22px); } }
 html:not(.via-door) .site-header { view-transition-name: header; }
-html:not(.via-door) .tabs a[aria-current]::after { view-transition-name: underline; }
+html:not(.via-door) .tabs a[aria-current="page"]::after { view-transition-name: underline; }   /* not Contact, underlined as well at the foot of a page: two of one name and nothing animates */
 html:has(.doors .is-picked) .site-header { view-transition-name: none; }
 ::view-transition-old(header), ::view-transition-old(underline) { display: none; }   /* only the new one, solid: a cross-fade would dim them */
 ::view-transition-new(header), ::view-transition-new(underline) { animation: none; mix-blend-mode: normal; }
