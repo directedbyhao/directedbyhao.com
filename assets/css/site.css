@@ -433,7 +433,12 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.2s; animation-timing-function: ease-out; }
+/* Between tabs the header stays where it is and only the page under it
+   changes; through a door it belongs to the page that opens. */
+html:not(.via-door) .site-header { view-transition-name: header; }
+html:has(.doors .is-picked) .site-header { view-transition-name: none; }
+::view-transition-group(header), ::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.12s; }
 /* Through a door: the door's frame opens out to the edges of the window with
    the new page already inside it. Nothing is enlarged, so nothing goes soft:
    the page is only uncovered, and the door's picture fades at its own size.

@@ -190,15 +190,41 @@
       var edges = [box.top, window.innerWidth - box.right, window.innerHeight - box.bottom, box.left];
       try { sessionStorage.setItem('via-door', edges.map(function (edge) { return Math.max(0, Math.round(edge)); }).join(' ')); } catch (blocked) { /* the page still opens, with the plain melt */ }
     });
-    // The three pages and their title photos are fetched as the doors come into view.
-    whenFirstSeen([doors], 0, function () {
-      doors.querySelectorAll('.door').forEach(function (door) { fetch(door.href).catch(function () {}); });
-      ['work/dj-senika-backdrop.jpg', 'hero/jeju-coast-at-dusk.jpg'].forEach(function (photo) { new Image().src = 'assets/images/' + photo; });
-    });
     // Put back as the page is left, so the Back button finds all three doors.
     window.addEventListener('pagehide', function () {
       doors.querySelectorAll('.is-picked').forEach(function (door) { door.classList.remove('is-picked'); });
     });
+  }
+
+  /* ---------- every page: the other tabs are ready before they are tapped ----------
+     Each tab is its own page. Once this one has settled, the others and their
+     title photos are fetched into the browser's cache, so a tap has nothing to
+     wait for. GitHub lets a page be reused for 10 minutes, so coming back to
+     the site after that fetches them again. The underline moves at the tap. */
+
+  function readyTheTabs() {
+    var links = Array.prototype.slice.call(document.querySelectorAll('.site-header a:not([data-contact-open]):not([aria-current])'));
+    var current = document.querySelector('.tabs [aria-current]');
+    var fetchedAt = 0;
+    function fetchPages() {
+      if (document.hidden || Date.now() - fetchedAt < 540000) return;
+      fetchedAt = Date.now();
+      links.forEach(function (link) { fetch(link.href).catch(function () {}); });
+      ['work/dj-senika-backdrop.jpg', 'hero/jeju-coast-at-dusk.jpg'].forEach(function (photo) { new Image().src = 'assets/images/' + photo; });
+    }
+    window.addEventListener('load', function () { setTimeout(fetchPages, 600); });
+    document.addEventListener('visibilitychange', fetchPages);
+
+    function underline(tab) {
+      document.querySelectorAll('.tabs [aria-current]').forEach(function (other) { other.removeAttribute('aria-current'); });
+      if (tab) tab.setAttribute('aria-current', 'page');
+    }
+    links.forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (!event.metaKey && !event.ctrlKey && !event.shiftKey) underline(link.closest('.tabs') && link);
+      });
+    });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) underline(current); });     // the Back button
   }
 
   /* ---------- home: a refresh starts at the top ----------
@@ -966,6 +992,7 @@
   refreshFromTop();
   playDoorClips();
   openThroughDoor();
+  readyTheTabs();
   pauseOffScreen();
   drawMap();
   choosePlace();
