@@ -137,19 +137,25 @@
      turn starts, its clip plays from the top and the others stop. A phone
      that refuses to play (Low Power Mode) keeps showing the photo. */
 
+  // Returns play(clip): one clip of the list plays at a time; play(null) stops them.
+  function takeTurns(clips) {
+    var waiting = null;
+    return function play(clip) {
+      clearTimeout(waiting);
+      // Starting a video is the one heavy moment here, so it waits for the scroll to settle.
+      if (clip && isScrolling()) { waiting = setTimeout(play, 150, clip); return; }
+      clips.forEach(function (other) { if (other !== clip) { other.pause(); other.classList.remove('is-playing'); } });
+      if (!clip) return;
+      clip.currentTime = 0;
+      clip.play().then(function () { clip.classList.add('is-playing'); }).catch(function () {});
+    };
+  }
+
   function playDoorClips() {
     var doors = document.querySelector('.doors');
     if (!doors || reducedMotion) return;
     var clips = Array.prototype.slice.call(doors.querySelectorAll('.door-clip'));
-    var waiting = null;
-    function play(clip) {
-      clearTimeout(waiting);
-      // Starting a video is the one heavy moment here, so it waits for the scroll to settle.
-      if (isScrolling()) { waiting = setTimeout(play, 150, clip); return; }
-      clips.forEach(function (other) { if (other !== clip) { other.pause(); other.classList.remove('is-playing'); } });
-      clip.currentTime = 0;
-      clip.play().then(function () { clip.classList.add('is-playing'); }).catch(function () {});
-    }
+    var play = takeTurns(clips);
     function onTurn(event) {
       if (event.animationName === 'door-focus') play(event.target.querySelector('.door-clip'));
     }
@@ -219,8 +225,9 @@
   /* ---------- Travel: the map ----------
      The .region is one picture made of two parts of the world, North America
      and Asia, joined side by side; travel.html has the edges of each part
-     (Mercator projection). Every place below that falls inside a part gets a small round copy of its first picture, tied to its spot on the map and
-     linking to it. Photos that would overlap push each other apart.
+     (Mercator projection). Every place in the list
+     under it that falls inside a part gets a small round copy of its
+     photo, tied to its spot; choosing it is choosePlace's job. Photos that would overlap push each other apart.
      shortcut: a place outside both parts (Europe, say) gets no photo until
      the picture is cut again, wider. */
 
@@ -246,14 +253,14 @@
     if (!isInside) return null;
     var link = document.createElement('a');
     link.className = 'spot';
-    link.href = '#' + place.id;
+    link.href = place.hash;
     var photo = document.createElement('img');
     photo.alt = '';
     photo.loading = 'lazy';
     photo.decoding = 'async';
-    photo.src = place.querySelector('.place-media img').getAttribute('src').replace('maxresdefault', 'mqdefault');
+    photo.src = place.querySelector('img').getAttribute('src');
     link.appendChild(photo);
-    link.appendChild(document.createTextNode(place.querySelector('.place-name').textContent.split(',')[0]));
+    link.appendChild(document.createTextNode(place.querySelector('strong').textContent));
     region.appendChild(link);
     return { link: link, x: x, y: y };
   }
@@ -299,10 +306,7 @@
   }
 
   function drawMap() {
-    var places = Array.prototype.slice.call(document.querySelectorAll('.place[id]'));
-    places.forEach(function (place) {
-      place.style.setProperty('--n', Math.min(place.querySelectorAll('.place-media > li').length, 5));   // its width in the packed rows
-    });
+    var places = Array.prototype.slice.call(document.querySelectorAll('.place-list [data-lat]'));
     document.querySelectorAll('.region').forEach(function (region) {
       var strings = svgPart('svg', { 'class': 'strings', 'aria-hidden': 'true' }, region);
       var spots = places.map(function (place) { return makeSpot(place, region); }).filter(Boolean);
@@ -313,6 +317,115 @@
       if (reducedMotion || !isBelowScreen(region)) return;
       region.classList.add('is-empty');
       whenFirstSeen([region], 0.1, function () { region.classList.replace('is-empty', 'is-filling'); });
+    });
+  }
+
+  /* ---------- Travel: choosing a place ----------
+     A place on the map or in the wall under it leaves only its own photos and
+     vlogs on the page; each tile says how much it holds. The address keeps the choice (travel.html#seoul), so
+     Back and shared links work. */
+
+  function choosePlace() {
+    var list = document.querySelector('.place-list');
+    if (!list) return;
+    var status = document.querySelector('.place-status'), vlogs = document.querySelector('.vlogs');
+    var links = document.querySelectorAll('.place-list a, .spot');
+
+    function count(name, key) {
+      var found = document.querySelectorAll('.' + name + 's > [data-place="' + key + '"]').length;
+      return found ? found + ' ' + name + (found > 1 ? 's' : '') : '';
+    }
+    function counts(key) { return [count('photo', key), count('vlog', key), count('edit', key)].filter(Boolean).join(' · '); }
+    list.querySelectorAll('[data-lat]').forEach(function (tile) {
+      var line = document.createElement('span');
+      line.className = 'place-count';
+      line.textContent = counts(tile.hash.slice(1));
+      tile.appendChild(line);
+    });
+
+    var more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'btn vlogs-more';
+    more.textContent = 'Show all ' + vlogs.children.length + ' vlogs';
+    more.addEventListener('click', function () {
+      vlogs.classList.remove('is-short');
+      more.remove();
+      vlogs.children[8].querySelector('a').focus({ preventScroll: true });
+    });
+    vlogs.classList.add('is-short');
+    vlogs.after(more);
+
+    function addLink(text, href) {
+      var link = document.createElement('a');
+      link.href = href;
+      link.rel = 'noopener noreferrer';
+      link.textContent = text;
+      status.append(link, ' ');
+      return link;
+    }
+
+    function show() {
+      var chosen = Array.prototype.find.call(list.querySelectorAll('[data-lat]'), function (link) { return link.hash === location.hash; });
+      var key = chosen ? chosen.hash.slice(1) : '';
+      document.querySelectorAll('.photos > li, .vlogs > li').forEach(function (item) { item.hidden = Boolean(key) && item.dataset.place !== key; });
+      vlogs.classList.toggle('is-short', !key && more.isConnected);
+      more.hidden = Boolean(key);
+      links.forEach(function (link) {
+        if (link.hash === (chosen ? chosen.hash : '#places')) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+      ['photos', 'vlogs'].forEach(function (name) {
+        document.getElementById(name).hidden = !document.querySelector('.' + name + ' > li:not([hidden])');
+      });
+      list.classList.toggle('is-chosen', Boolean(chosen));
+      status.textContent = '';
+      if (chosen) {
+        var title = document.createElement('strong');
+        title.textContent = chosen.querySelector('strong').textContent;
+        status.append(title, ' ' + counts(key) + ' ');
+        document.querySelectorAll('.edits [data-place="' + key + '"]').forEach(function (edit) {
+          addLink('Watch ' + edit.querySelector('.edit-title').textContent + ' ↗', edit.querySelector('a').href).target = '_blank';
+        });
+        addLink('Show everywhere', '#places').addEventListener('click', choose);
+      }
+      return chosen;
+    }
+
+    function choose(event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      var hash = event.currentTarget.hash;
+      if (location.hash !== hash) history.pushState(null, '', hash);
+      (show() ? status : list).scrollIntoView();
+    }
+    links.forEach(function (link) { link.addEventListener('click', choose); });
+    window.addEventListener('popstate', show);
+    if (show()) status.scrollIntoView();
+  }
+
+  /* ---------- Travel: the edits' silent previews ----------
+     The big one plays while it is on screen, another when it is pointed at.
+     On phones the one in the middle of the screen plays. */
+
+  function playEdits() {
+    var clips = Array.prototype.slice.call(document.querySelectorAll('.edit-clip'));
+    if (!clips.length || reducedMotion) return;
+    var play = takeTurns(clips);
+    var isNarrow = window.matchMedia('(max-width: 860px)').matches;
+    var inView = null;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) inView = entry.target;
+        else if (inView === entry.target) inView = null;
+      });
+      play(inView);
+    }, { rootMargin: '-40% 0px -40% 0px' });
+    // A moment after opening, so the page arrives still and the clip does not compete with it.
+    setTimeout(function () { (isNarrow ? clips : clips.slice(0, 1)).forEach(function (clip) { observer.observe(clip); }); }, 1200);
+    clips.forEach(function (clip, index) {
+      if (isNarrow || !index) return;
+      clip.parentNode.addEventListener('pointerenter', function () { play(clip); });
+      clip.parentNode.addEventListener('pointerleave', function () { play(inView); });
     });
   }
 
@@ -789,7 +902,7 @@
      the arrow keys step through the photos, and Esc, a click or the ×
      close it. Videos keep their link to YouTube. */
   function expandPhotos() {
-    var photos = Array.prototype.slice.call(document.querySelectorAll('.place-media li > img'));
+    var photos = Array.prototype.slice.call(document.querySelectorAll('.photos img'));
     if (!photos.length || !window.HTMLDialogElement) return;
     var view = document.createElement('dialog');
     view.className = 'photo-view';
@@ -814,13 +927,18 @@
     document.body.appendChild(view);
     var current = 0;
     function show(index) {
-      current = (index + photos.length) % photos.length;
+      current = index;
       var photo = photos[current], item = photo.parentNode;
       var title = item.querySelector('.media-title'), when = item.querySelector('.media-when');
       big.src = photo.currentSrc || photo.src;
       big.alt = photo.alt;
       captionTitle.textContent = title ? title.textContent : photo.alt;
       captionWhen.textContent = when ? when.textContent : '';
+    }
+    function step(by) {     // past the photos of other places, when one is chosen
+      var next = current;
+      do { next = (next + by + photos.length) % photos.length; } while (photos[next].parentNode.hidden);
+      show(next);
     }
     photos.forEach(function (photo, index) {
       photo.tabIndex = 0;
@@ -834,8 +952,8 @@
     });
     view.addEventListener('click', function () { view.close(); });   // anywhere, the × included
     view.addEventListener('keydown', function (event) {
-      if (event.key === 'ArrowRight') show(current + 1);
-      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') step(1);
+      if (event.key === 'ArrowLeft') step(-1);
     });
     view.addEventListener('close', function () { photos[current].focus(); });
   }
@@ -850,6 +968,8 @@
   openThroughDoor();
   pauseOffScreen();
   drawMap();
+  choosePlace();
+  playEdits();
   openResumeOnClick();
   deterVideoSaving();
   playTitles();

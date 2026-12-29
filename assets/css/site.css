@@ -673,7 +673,7 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
 .ugc-soon .mono { font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink); }
 
 /* ============================================================
-   PAGE TOPS, AND TRAVEL — the map, then each place with its photos and vlogs
+   PAGE TOPS, AND TRAVEL — edits, the map, photos, vlogs
    ============================================================ */
 .page-intro { padding-top: calc(var(--bar-h) + 64px); padding-bottom: 0; }
 /* Under a page's big name, its sections get smaller numbered labels in the
@@ -696,34 +696,44 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
 .page-line { margin: 20px 0 0; font-size: clamp(1.05rem, 1.4vw, 1.3rem); color: var(--muted); }
 @media (min-width: 861px) { .page-intro .page-line { white-space: nowrap; } }   /* one line wherever it fits */
 .road-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; }
-/* Places pack into a five-card grid: each one spans as many columns as it
-   has photos and vlogs (--n, set by site.js, up to 5), and a small place
-   fills the gap beside another, so every card is the same size and rows
-   stay full. Narrower screens stack places one per row. */
-.places { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 40px 24px; }
-.place {
-  --n: 1;
-  grid-column: span var(--n);
-  display: grid;
-  align-content: start;
-  gap: 12px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(244, 244, 242, 0.1);
-  scroll-margin-top: calc(var(--bar-h) + 16px);
-}
-@media (max-width: 1100px) {
-  .places { grid-template-columns: minmax(0, 1fr); }
-  .place { grid-column: auto; }
-  .places .place .place-media { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-}
-.place::before {
-  content: attr(data-country);
-  font-family: var(--mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
+/* Edits: widescreen, the newest one across the whole row, words on the picture. */
+.edits { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.edits li { min-width: 0; scroll-margin-top: calc(var(--bar-h) + 16px); }
+.edits li:first-child { grid-column: 1 / -1; }
+.edit { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; color: var(--ink); }
+.edits li:first-child .edit { aspect-ratio: 21 / 9; }
+.edit:hover { text-decoration: none; }
+.edit > img, .edit-clip { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.edit-clip { opacity: 0; transition: opacity 0.25s linear; }
+.edit-clip.is-playing { opacity: 1; }
+.edit-text { position: absolute; inset: auto 0 0; display: grid; gap: 4px; padding: 90px 20px 18px; background: linear-gradient(transparent, rgba(5, 5, 8, 0.88)); }
+.edit-title { font-size: 1.15rem; font-stretch: 112%; line-height: 1.15; }
+.edits li:first-child .edit-text { padding: 140px 32px 28px; }
+.edits li:first-child .edit-title { font-size: clamp(1.7rem, 3.6vw, 3.1rem); }
+.edit .media-when { margin: 0; color: rgba(244, 244, 242, 0.8); }
+.edit-watch { margin-top: 4px; font-size: 0.85rem; font-weight: 600; color: var(--accent); }
+.edit:hover .edit-watch, .edit:focus-visible .edit-watch { text-decoration: underline; }
+
+/* Every place, as a wall of pictures under the map; the chosen one filters what follows. */
+.place-list { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; margin: 32px 0 0; padding: 0; list-style: none; scroll-margin-top: calc(var(--bar-h) + 16px); }
+.place-list a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 4 / 5; overflow: hidden; padding: 12px; border-radius: 6px; background: var(--surface); line-height: 1.25; transition: opacity 0.2s; }
+.place-list a:hover { text-decoration: none; }
+.place-list a::before { content: ""; position: absolute; z-index: 1; inset: 0; border-radius: inherit; background: linear-gradient(transparent 20%, rgba(5, 5, 8, 0.82) 66%, rgba(5, 5, 8, 0.95)); box-shadow: inset 0 0 0 1px rgba(244, 244, 242, 0.14); }
+.place-list a[aria-current]::before { box-shadow: inset 0 0 0 2px var(--accent); }
+.place-list img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s var(--ease); }
+.place-list a:hover img, .place-list a:focus-visible img { transform: scale(1.06); }
+.place-list strong, .place-list span { position: relative; z-index: 1; }
+.place-list strong { font-size: 1rem; font-stretch: 108%; }
+.place-list .mono { margin-top: 2px; font-size: 0.62rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.place-all a { background: linear-gradient(160deg, rgba(var(--accent-rgb), 0.42), rgba(var(--accent-rgb), 0.06)); }
+.place-list .place-all a::before { background: none; }
+.place-total { margin-bottom: auto; font-size: clamp(2.6rem, 4.6vw, 4rem); font-weight: 700; font-stretch: 118%; line-height: 0.9; }
+.place-count { margin-top: 5px; font-size: 0.7rem; color: rgba(244, 244, 242, 0.78); }
+.place-list.is-chosen a:not([aria-current]):not(:hover) { opacity: 0.45; }
+.place-status { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 28px 0 0; color: var(--muted); scroll-margin-top: calc(var(--bar-h) + 24px); }
+.place-status:empty { display: none; }
+.place-status strong { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-stretch: 112%; color: var(--ink); }
+.place-status a { font-weight: 600; color: var(--accent); }
 /* The map: only the land and city lights of Earth at night, on a see-through
    picture whose edges fade, so the page shows behind them. Each place is a
    small round photo with its name (site.js, drawMap). */
@@ -739,6 +749,7 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
 .spot:hover, .spot:focus-visible { z-index: 1; text-decoration: none; }
 .spot img { display: block; width: 30px; height: 30px; margin: 0 auto 2px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--ink); transition: transform 0.2s var(--ease); }
 .spot:hover img, .spot:focus-visible img { transform: scale(1.25); }
+.spot[aria-current] img { box-shadow: 0 0 0 2.5px var(--accent); }
 .region.is-empty .spot, .region.is-empty .strings { opacity: 0; }
 .region.is-filling .spot { animation: spot-in 0.5s var(--ease) backwards; }
 .region.is-filling .spot:nth-of-type(3n + 2) { animation-delay: 0.12s; }
@@ -756,19 +767,6 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   .spot { font-size: 0.6rem; }
   .spot img { width: 24px; height: 24px; }
 }
-.place-name { margin: -6px 0 0; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 700; font-stretch: 112%; }
-.place-media {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 22px 16px;
-}
-.place .place-media { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
-.chapter > .place-media { margin-top: 48px; }
-.place-media li { min-width: 0; }
-.place-media img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 4px; background: var(--surface); }
 .clip { position: relative; display: block; }
 .clip::after {
   content: "▶";
@@ -783,41 +781,23 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   background: rgba(11, 12, 16, 0.72);
   font-size: 0.75rem;
 }
-/* Photos and videos read differently at a glance: a photo is a print
-   (cream border, deeper at the bottom, a "Photo" tag), a video is a screen
-   (dark, a big play button, a "Video" tag in the page's colour). */
-.place-media li { position: relative; }
-.place-media li > img { padding: 6px 6px 20px; background: #efe9dd; border-radius: 2px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); }
-.place-media li:has(> img)::before,
-.place-media .clip::before {
-  position: absolute;
-  z-index: 1;
-  top: 12px;
-  left: 12px;
-  padding: 3px 7px;
-  border-radius: 3px;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-.place-media li:has(> img)::before { content: "Photo"; background: rgba(239, 233, 221, 0.92); color: #1b1c22; }
-.place-media .clip::before { content: "▶ Video"; background: var(--accent); color: #0b0c10; font-weight: 600; }
-.place-media .clip img { box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.35); }
-.place-media .clip::after {
-  left: 50%;
-  top: 50%;
-  bottom: auto;
-  width: 46px;
-  height: 46px;
-  transform: translate(-50%, -50%);
-  border: 2px solid rgba(244, 244, 242, 0.85);
-  font-size: 0.9rem;
-  transition: transform 0.2s var(--ease), background 0.2s;
-}
-.place-media .clip:hover::after, .place-media .clip:focus-visible::after { transform: translate(-50%, -50%) scale(1.12); background: var(--accent); color: #0b0c10; }
+/* Photos: a wall of prints, each in its own shape. */
+.photos { margin: 40px 0 0; padding: 0; list-style: none; columns: 4; column-gap: 20px; }
+.photos li { break-inside: avoid; padding-bottom: 28px; }
+.photos img { display: block; width: 100%; height: auto; padding: 7px 7px 24px; background: #efe9dd; border-radius: 2px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45); cursor: zoom-in; }
 
-.place-media li > img { cursor: zoom-in; }
+/* Vlogs: a playlist, small screens beside their titles. */
+.vlogs { margin: 40px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.vlogs li { border-top: 1px solid rgba(244, 244, 242, 0.12); }
+.vlogs.is-short li:nth-child(n + 9) { display: none; }
+.vlog { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 0; }
+.vlog:hover { text-decoration: none; }
+.vlog img { display: block; width: 100%; height: auto; border-radius: 4px; background: var(--surface); }
+.vlog .media-title, .vlog .media-when { display: block; margin: 0; }
+.vlog .media-when { margin-top: 6px; }
+.vlog:hover .media-title, .vlog:focus-visible .media-title { color: var(--accent); }
+.vlogs-more { margin-top: 24px; }
+.photos li[hidden], .vlogs li[hidden], .chapter[hidden] { display: none; }
 
 /* A photo, opened full screen (site.js, expandPhotos). */
 .photo-view { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(5, 5, 8, 0.94); color: var(--ink); }
@@ -832,7 +812,6 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
 
 .media-title { margin: 10px 0 0; font-weight: 600; line-height: 1.35; }
 .media-when { margin: 4px 0 0; font-size: 0.74rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.media-line { margin: 6px 0 0; color: var(--muted); }
 
 /* ============================================================
    CONTACT = FOOTER — the record button
@@ -1137,7 +1116,19 @@ body.modal-lock { overflow: hidden; }
   .hero-name { text-shadow: 0 0 18px rgba(255, 255, 255, 0.55); }   /* the wide glows are slow to redraw at each font swap */
   .service { grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 18px 16px; }
   .about-facts > div { grid-template-columns: 1fr; gap: 2px; }
-  .place-media, .places .place .place-media { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
+  .edits { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .edits li:first-child .edit { aspect-ratio: 4 / 3; }
+  .edits li:first-child .edit-text { padding: 100px 18px 18px; }
+  .place-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .place-list .place-all { grid-column: span 2; }
+  .place-list .place-all a { aspect-ratio: auto; height: 100%; }
+  .place-list a { padding: 10px; }
+  .place-list strong { font-size: 0.9rem; }
+  .place-list .mono { font-size: 0.56rem; letter-spacing: 0.04em; }
+  .place-count { font-size: 0.64rem; }
+  .photos { columns: 2; column-gap: 12px; }
+  .vlogs { grid-template-columns: minmax(0, 1fr); }
+  .vlog { grid-template-columns: 124px minmax(0, 1fr); gap: 12px; }
   .media-title { font-size: 0.9rem; }
   .modal { padding: 12px; }
   .modal-box { padding: 34px 22px 26px; }

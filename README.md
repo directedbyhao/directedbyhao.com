@@ -76,25 +76,23 @@ the file itself is still public at its address, like every file on this site.
 the film in Work that shows it (`#` and the film's `id`). A service with no film
 yet leaves the link out.
 
-**Add a place to Travel** — In `travel.html`, find the `PLACES`
-section and copy one whole `<li class="place"> … </li>` block, and give it a
-new `id` (the place's name, lowercase, words joined with -); its pin on the map
-links to that id. The list runs in
-the order the route visits the places, so put the new one where it belongs on
-the trip. Set `data-lat` and `data-lon` (decimal degrees; south and west are
-negative — Boston is `42.36`, `-71.06`) and `data-country`, spelled the same
-way as the other places in that country. A pin can be a city or a whole region;
-each item's date-and-place line names the city.
+**Add an edit to Travel** — In `travel.html`, find `EDITS` and copy one `<li>`
+to the top; the first one is shown big. The link is the reel on Instagram. Its
+picture (1200 × 676) goes in `assets/images/edits/`, and an 8-second preview
+without sound (H.264 MP4, under about 1.5 MB) in `assets/video/edits/`.
 
-**Add a photo or vlog to a place** — Inside the place's
-`<ul class="place-media">`, copy one `<li>`. A photo is an `<img>` (keep its
-`width` and `height`), a vlog is the YouTube link around its thumbnail (the ID
-after `watch?v=` appears twice); then the title, the date and place, and an
-optional `<p class="media-line">`. Photos go in `assets/images/places/<city>/`,
-about 1200px on the long side, named for what they show with the city first
-when there is one (`kyoto-temple-terrace.jpg`). Something with no place goes
-in the `ELSEWHERE` list the same way, newest first, its photo in
-`assets/images/places/elsewhere/`.
+**Add a place to Travel** — Find `PLACES` and copy one `<li>` in the wall under
+the map: its photo (400 × 500, in `assets/images/places/wall/`), name and country. The part after `#` is the place's short
+name (lowercase, words joined with -). `data-lat` and `data-lon` are decimal
+degrees; south and west are negative (Boston is `42.36`, `-71.06`). The same
+photo marks it on the map. Raise the numbers in the "Everywhere" tile.
+
+**Add a photo or vlog to Travel** — Find `PHOTOS` or `VLOGS` and copy one
+`<li>`. `data-place` is the place's short name; leave it out when there is
+none. A photo keeps its `width` and `height`; photos go in
+`assets/images/places/<city>/`, about 1200px on the long side, named for what
+they show with the city first (`kyoto-temple-terrace.jpg`). In a vlog the ID
+after `watch?v=` appears twice; vlogs run newest first.
 
 **Change the tabs** — The header bar in each page has the same four links:
 Work, UGC, Travel and Contact. Change all four pages together.
@@ -122,13 +120,15 @@ sharp on Retina screens. Its shape is the `width`/`height` on its `<img>` in
 the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 `assets/css/site.css`.
 
-**After changing `site.css` or `site.js`** — Raise the number in `?v=26` after
-their names in every page, so no visitor gets the new page with old styles.
+**After changing `site.css` or `site.js`** — Raise the number in `?v=31` after
+their names in every page, so no visitor gets the new page with old styles. Replace `.css?v=` and
+`.js?v=` only: YouTube links contain `?v=` too.
 
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
 from the short list at the bottom of the first block. Delete the line that
 starts it: `playDoorClips` (the clips in the doors), `openThroughDoor` (the page
-opening out of a chosen door), `pauseOffScreen`, `drawMap` (the photos on Travel's map),
+opening out of a chosen door), `pauseOffScreen`, `drawMap` (the photos on Travel's map), `choosePlace` (a place filtering Travel),
+`playEdits` (the edits' silent previews),
 `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the players'
 right-click guard), `revealOnArrival`, `underlineCurrentSection`,
 `expandPhotos` (Travel's photos opening full screen).
@@ -160,7 +160,7 @@ Each page tells the browser exactly what it may load, in the
 from this site, styles and fonts from this site and Google Fonts, images from
 this site and YouTube's thumbnail server, network only to this site and Formspree, and the résumé PDF as the only embedded
 document. `work.html`, `ugc.html` and `travel.html` allow the same
-scripts, styles, fonts and images (Work and UGC also this site's videos), and
+scripts, styles, fonts and images (and this site's videos), and
 nothing else: they have no form, no embedded document and no network calls. Anything a page's line leaves out is
 refused. Two consequences:
 
