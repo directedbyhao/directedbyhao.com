@@ -920,12 +920,13 @@
     films: floatingFrames(9 / 16, 46, 90, playMark),
     prints: floatingFrames(1.2, 30, 58, printPicture),
 
-    record: function () {
-      var red = '224, 57, 46', specks = [];
+    record: function (accent, canvas) {
+      var red = '224, 57, 46', specks = [], mid = 0;
+      var copy = canvas.parentNode.querySelector('.footer-copy');
       return {
-        seed: function () {},
+        seed: function (w, h) { mid = (copy ? copy.offsetTop : h) - 52; },   // the bars reach 40px each way: just above the footer line
         step: function (ctx, t, dt, w, h) {
-          var mid = h - 46, bars = Math.floor(w / 9);   // along the very bottom, under the footer line
+          var bars = Math.floor(w / 9);
           ctx.fillStyle = 'rgba(' + red + ', 0.22)';
           for (var i = 0; i < bars; i++) {
             var x = i * 9;
@@ -933,7 +934,7 @@
             var bar = 3 + level * 34;
             ctx.fillRect(x, mid - bar, 4, bar * 2);
           }
-          if (Math.random() < 0.2) specks.push({ x: rand(0, w), y: h, vy: rand(20, 55), life: 1, r: rand(1, 2.6) });
+          if (Math.random() < 0.2) specks.push({ x: rand(0, w), y: mid, vy: rand(20, 55), life: 1, r: rand(1, 2.6) });
           specks = specks.filter(function (speck) {
             speck.y -= speck.vy * dt; speck.life -= dt * 0.3;
             ctx.fillStyle = 'rgba(' + red + ',' + 0.5 * speck.life + ')';
@@ -950,7 +951,7 @@
     document.querySelectorAll('canvas[data-sky]').forEach(function (canvas) {
       var make = SKY_THEMES[canvas.dataset.sky];
       if (!make || !canvas.getContext) return;
-      var theme = make(accent);
+      var theme = make(accent, canvas);
       var ctx = canvas.getContext('2d');
       var width = 0, height = 0;
       function size() {

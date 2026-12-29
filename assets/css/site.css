@@ -853,6 +853,7 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   background: radial-gradient(ellipse 60% 60% at 50% 46%, #2a1418 0%, var(--ground) 72%);
   scroll-margin-top: var(--bar-h);
 }
+@media (max-height: 700px) { .contact { padding-bottom: 164px; } }   /* short screens: keep the text off the waveform */
 .contact-kicker { margin: 0; font-size: 0.75rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); }
 .record-button {
   position: relative;
@@ -898,7 +899,7 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   position: absolute;
   left: var(--margin);
   right: var(--margin);
-  bottom: 24px;
+  bottom: 16px;   /* under the waveform, which site.js draws just above this line */
   margin: 0;
   font-size: 0.78rem;
   color: var(--muted);
