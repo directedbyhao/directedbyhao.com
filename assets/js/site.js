@@ -174,7 +174,7 @@
 
   /* ---------- home: going through a door ----------
      The link opens its page at once. All this does is mark the chosen door,
-     and leave its edges for the next page's <head>, so the page can open out
+     and leave its edges for switchInPlace, so the page can open out
      of the door's frame (the stylesheet's @view-transition). */
 
   function openThroughDoor() {
@@ -196,23 +196,138 @@
     });
   }
 
-  /* ---------- every page: the other tabs are ready before they are tapped ----------
-     Each tab is its own page. Once this one has settled, the others and their
-     title photos are fetched into the browser's cache, so a tap has nothing to
-     wait for. GitHub lets a page be reused for 10 minutes, so coming back to
-     the site after that fetches them again. */
+  /* ---------- every page: tabs change the page in place ----------
+     Work, UGC, Travel and Home are files of their own, but moving between
+     them loads nothing: the other files are read ahead, and a tap swaps their
+     contents into the page already open. A page once opened is kept as it was
+     left. Whatever goes wrong here ends in an ordinary page load. */
 
-  function readyTheTabs() {
-    var links = Array.prototype.slice.call(document.querySelectorAll('.site-header a:not([data-contact-open]):not([aria-current])'));
-    var fetchedAt = 0;
-    function fetchPages() {
+  var PAGES = ['index', 'work', 'ugc', 'travel'];
+  var here = location.href;
+  var spots = {};     // how far down each address was when it was left
+
+  function pushAddress(url) {
+    if (url === location.href) return;
+    history.scrollRestoration = 'manual';     // the browser would scroll the old page before the swap
+    spots[here] = window.scrollY;
+    history.pushState(null, '', url);
+    here = location.href;
+  }
+
+  function pageOf(address) {
+    var name = address.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
+    return PAGES.indexOf(name) < 0 ? '' : name;
+  }
+
+  function contentsOf(body) {
+    return Array.prototype.filter.call(body.children, function (part) { return part.tagName !== 'SCRIPT'; });
+  }
+
+  function switchInPlace(show) {
+    var root = document.documentElement;
+    var version = document.querySelector('script[src]').getAttribute('src');
+    var current = pageOf(location), wanted = current, latest = null, fetchedAt = 0;
+    var fetched = {}, opened = {}, photos = [];
+    if (!current) return;
+    opened[current] = { title: document.title, move: document.body.dataset.titleMove, show: show };
+
+    function fetchPage(name, done, failed) {
+      var request = new XMLHttpRequest();     // not fetch: it hands back a parsed page, which Trusted Types allows
+      request.open('GET', name + '.html');
+      request.responseType = 'document';
+      request.timeout = 8000;
+      request.onload = function () {
+        if (request.status !== 200 || !request.response) { failed(); return; }
+        fetched[name] = request.response;
+        done();
+      };
+      request.onerror = request.ontimeout = failed;
+      request.send();
+    }
+
+    function swap(name, top, door) {
+      document.querySelectorAll('.modal.is-open .modal-close, .viewer.is-open .viewer-close, .photo-view[open] .photo-view-close').forEach(function (button) { button.click(); });
+      document.querySelectorAll('.is-picked').forEach(function (picked) { picked.classList.remove('is-picked'); });
+      root.classList.toggle('via-door', Boolean(door));
+      if (door) door.split(' ').forEach(function (edge, i) { root.style.setProperty('--door-' + 'trbl'[i], edge + 'px'); });
+
+      var byKeyboard = document.activeElement.matches(':focus-visible');
+      var old = opened[current], page = opened[name], isNew = !page;
+      old.parts = contentsOf(document.body);
+      old.width = window.innerWidth;
+      if (isNew) page = opened[name] = { parts: contentsOf(fetched[name].body), title: fetched[name].title, move: fetched[name].body.dataset.titleMove };
+      old.parts.forEach(function (part) { part.remove(); });
+      document.body.dataset.titleMove = page.move;
+      document.title = page.title;
+      document.body.prepend.apply(document.body, page.parts);
+      current = name;
+
+      if (page.show) page.show();
+      window.scrollTo({ top: top, behavior: 'instant' });
+      if (isNew) page.show = startPage();
+      else if (page.width !== window.innerWidth) window.dispatchEvent(new Event('resize'));     // turned or resized while away
+      // A keyboard carries on from the new page's own tab.
+      if (byKeyboard) (document.querySelector('.tabs [aria-current="page"]') || document.querySelector('.brand')).focus({ preventScroll: true });
+    }
+
+    function turnTo(name, top, isPlain) {
+      wanted = name;
+      if (!fetched[name] && !opened[name]) {
+        fetchPage(name, function () { if (wanted === name) turnTo(name, top, isPlain); }, function () { if (wanted === name) location.reload(); });
+        return;
+      }
+      // The site was updated since this page was opened: load it afresh.
+      if (fetched[name] && fetched[name].querySelector('script[src]').getAttribute('src') !== version) { location.reload(); return; }
+      var door = null;
+      try { door = sessionStorage.getItem('via-door'); sessionStorage.removeItem('via-door'); } catch (blocked) { /* the plain change */ }
+      if (isPlain || reducedMotion || !document.startViewTransition) { swap(name, top, null); return; }
+      var change = latest = document.startViewTransition(function () { swap(name, top, door); });
+      change.ready.catch(function () {});     // a quicker second tap cuts the first one's animation short
+      change.finished.then(function () { if (latest === change) root.classList.remove('via-door'); }, function () { location.reload(); });
+    }
+
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      var link = event.target.closest('a[href]');
+      if (!link || link.target || link.hasAttribute('download') || link.origin !== location.origin) return;
+      var name = pageOf(link);
+      if (!name) return;
+      if (name === wanted && link.hash) {     // further down this page: the browser goes there itself
+        spots[here] = window.scrollY;
+        here = link.href;
+        return;
+      }
+      event.preventDefault();
+      pushAddress(link.href);
+      if (name !== wanted) { turnTo(name, 0); return; }
+      if (opened[name] && opened[name].show) opened[name].show();
+      window.scrollTo({ top: 0 });
+    });
+
+    window.addEventListener('popstate', function (event) {
+      if (here === location.href) return;
+      spots[here] = window.scrollY;
+      here = location.href;
+      var name = pageOf(location);
+      if (name !== wanted) { turnTo(name, spots[here] || 0, event.hasUAVisualTransition); return; }     // a swipe back brings its own animation
+      if (opened[name] && opened[name].show) opened[name].show();
+      if (here in spots) window.scrollTo({ top: spots[here], behavior: 'instant' });
+    });
+    window.addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });     // a refresh, or coming back from another site
+
+    // Read again when someone returns much later, to notice an updated site.
+    function readAhead() {
       if (document.hidden || Date.now() - fetchedAt < 540000) return;
       fetchedAt = Date.now();
-      links.forEach(function (link) { fetch(link.href).catch(function () {}); });
-      ['work/dj-senika-backdrop.jpg', 'hero/jeju-coast-at-dusk.jpg'].forEach(function (photo) { new Image().src = 'assets/images/' + photo; });
+      PAGES.forEach(function (name) { if (name !== current || photos.length) fetchPage(name, function () {}, function () {}); });
+      if (!photos.length) photos = ['work/dj-senika-backdrop.jpg', 'hero/jeju-coast-at-dusk.jpg'].map(function (file) {
+        var photo = new Image();
+        photo.src = 'assets/images/' + file;
+        return photo;
+      });
     }
-    window.addEventListener('load', function () { setTimeout(fetchPages, 600); });
-    document.addEventListener('visibilitychange', fetchPages);
+    window.addEventListener('load', function () { setTimeout(readAhead, 600); });
+    document.addEventListener('visibilitychange', readAhead);
   }
 
   /* ---------- home: a refresh starts at the top ----------
@@ -222,9 +337,7 @@
     var visit = performance.getEntriesByType('navigation')[0];
     if (!document.querySelector('.hero') || !visit || visit.type !== 'reload') return;
     history.scrollRestoration = 'manual';
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    // Back to normal after this load, so Back still returns to the doors.
-    window.addEventListener('pagehide', function () { history.scrollRestoration = 'auto'; });
+    window.scrollTo({ top: 0, behavior: 'instant' });     // switchInPlace puts the setting back as the site is left
   }
 
   /* ---------- home: the photo and the doors rest while off screen ---------- */
@@ -324,7 +437,7 @@
     document.querySelectorAll('.region').forEach(function (region) {
       var strings = svgPart('svg', { 'class': 'strings', 'aria-hidden': 'true' }, region);
       var spots = places.map(function (place) { return makeSpot(place, region); }).filter(Boolean);
-      function layOut() { layOutSpots(region, spots, strings); }
+      function layOut() { if (region.isConnected) layOutSpots(region, spots, strings); }
       layOut();
       document.fonts.ready.then(layOut);
       window.addEventListener('resize', layOut);
@@ -408,13 +521,12 @@
     function choose(event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      var hash = event.currentTarget.hash;
-      if (location.hash !== hash) history.pushState(null, '', hash);
+      pushAddress(event.currentTarget.href);
       (show() ? status : list).scrollIntoView();
     }
     links.forEach(function (link) { link.addEventListener('click', choose); });
-    window.addEventListener('popstate', show);
     if (show()) status.scrollIntoView();
+    return show;     // switchInPlace calls it when the address changes
   }
 
   /* ---------- Travel: the edits' silent previews ----------
@@ -842,6 +954,7 @@
       var ctx = canvas.getContext('2d');
       var width = 0, height = 0;
       function size() {
+        if (!canvas.isConnected) return;     // its page is put away
         var ratio = Math.min(window.devicePixelRatio || 1, 1);
         width = canvas.offsetWidth; height = canvas.offsetHeight;
         canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
@@ -974,37 +1087,42 @@
 
   /* ---------- start everything ---------- */
 
-  fillCopyrightYear();
-  rotateHeroPhotos();
-  startNameFlicker();
+  // Runs once for each page, the first time it is on screen.
+  function startPage() {
+    fillCopyrightYear();
+    rotateHeroPhotos();
+    startNameFlicker();
+    playDoorClips();
+    openThroughDoor();
+    pauseOffScreen();
+    drawMap();
+    var showPlace = choosePlace();
+    playEdits();
+    openResumeOnClick();
+    deterVideoSaving();
+    playTitles();
+    runTimecode();
+    startSkies();
+    revealOnArrival();
+    underlineCurrentSection();
+    expandPhotos();
+    startContactForm();
+    return showPlace;
+  }
+
   refreshFromTop();
-  playDoorClips();
-  openThroughDoor();
-  readyTheTabs();
-  pauseOffScreen();
-  drawMap();
-  choosePlace();
-  playEdits();
-  openResumeOnClick();
-  deterVideoSaving();
-  playTitles();
-  runTimecode();
-  startSkies();
-  revealOnArrival();
-  underlineCurrentSection();
-  expandPhotos();
+  switchInPlace(startPage());
   // So a later Back or Forward to this page gets the plain melt.
   window.addEventListener('pagehide', function () { document.documentElement.classList.remove('via-door'); });
 })();
 
 /* ============================================================
    CONTACT MODAL — behaviour
-   Unchanged from the original. The guard is outside the block, the block
-   is intact.
+   The original, started by startPage() for each page's own copy of the form.
    ============================================================ */
-if (document.getElementById('contact-modal'))
+function startContactForm() {
+    if (!document.getElementById('contact-modal')) return;
 
-  (function () {
     // Formspree relays each submission to the address configured on the
     // form's account, so changing where mail lands is done there, not here.
     var ENDPOINT = "https://formspree.io/f/moeqrdyp"; // EDIT ME
@@ -1153,5 +1271,4 @@ if (document.getElementById('contact-modal'))
       form.action = ENDPOINT;
       form.submit();
     });
-  })();
-  
+}

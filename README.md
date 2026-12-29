@@ -120,18 +120,19 @@ sharp on Retina screens. Its shape is the `width`/`height` on its `<img>` in
 the Google Fonts `<link>` in `index.html` and `--font`, `--mono` at the top of
 `assets/css/site.css`.
 
-**After changing `site.css` or `site.js`** — Raise the number in `?v=35` after
+**After changing `site.css` or `site.js`** — Raise the number in `?v=36` after
 their names in every page, so no visitor gets the new page with old styles. Replace `.css?v=` and
 `.js?v=` only: YouTube links contain `?v=` too.
 
 **Remove an effect** — Open `assets/js/site.js`. Each effect is one function, started
-from the short list at the bottom of the first block. Delete the line that
+from the short list in `startPage`, at the bottom of the first block. Delete the line that
 starts it: `playDoorClips` (the clips in the doors), `openThroughDoor` (the page
-opening out of a chosen door), `readyTheTabs` (the other tabs fetched ahead), `pauseOffScreen`, `drawMap` (the photos on Travel's map), `choosePlace` (a place filtering Travel),
+opening out of a chosen door), `pauseOffScreen`, `drawMap` (the photos on Travel's map), `choosePlace` (a place filtering Travel),
 `playEdits` (the edits' silent previews),
 `openResumeOnClick` (the résumé pop-up), `deterVideoSaving` (the players'
 right-click guard), `revealOnArrival`, `underlineCurrentSection`,
-`expandPhotos` (Travel's photos opening full screen).
+`expandPhotos` (Travel's photos opening full screen). `switchInPlace`, called
+under the list, changes tabs without loading a page; without it the tabs are ordinary links.
 
 **Contact form** — The record button and "Start a project" open a pop-up
 form; without scripts they open an email instead. Messages are relayed
@@ -160,9 +161,10 @@ Each page tells the browser exactly what it may load, in the
 from this site, styles and fonts from this site and Google Fonts, images from
 this site and YouTube's thumbnail server, network only to this site and Formspree, and the résumé PDF as the only embedded
 document. `work.html`, `ugc.html` and `travel.html` allow the same
-scripts, styles, fonts and images (and this site's videos), and
-nothing else: they have no form, no embedded document, and may only fetch this
-site's own pages (so the next tab is ready before it is tapped). Anything a page's line leaves out is
+scripts, styles, fonts, images and embedded document (and this site's videos),
+and may only fetch this site's own pages. Tabs change without loading a page, so
+the line of whichever page was opened first covers all four: what one page
+needs, every page must allow. Anything a page's line leaves out is
 refused. Two consequences:
 
 - **Adding an image, font, or script from a new website** needs that site
