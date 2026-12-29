@@ -10,6 +10,16 @@
 
 :root {
   --ground:     #0b0c10;
+  /* a viewfinder's four corner marks, as a background */
+  --frame-marks:
+    linear-gradient(#f4f4f2, #f4f4f2) top left / 28px 2px,
+    linear-gradient(#f4f4f2, #f4f4f2) top left / 2px 28px,
+    linear-gradient(#f4f4f2, #f4f4f2) top right / 28px 2px,
+    linear-gradient(#f4f4f2, #f4f4f2) top right / 2px 28px,
+    linear-gradient(#f4f4f2, #f4f4f2) bottom left / 28px 2px,
+    linear-gradient(#f4f4f2, #f4f4f2) bottom left / 2px 28px,
+    linear-gradient(#f4f4f2, #f4f4f2) bottom right / 28px 2px,
+    linear-gradient(#f4f4f2, #f4f4f2) bottom right / 2px 28px;
   --surface:    #15161b;   /* panels: the menu, the modal box */
   --surface-2:  #0f1014;   /* the strip at the top of a panel */
   --ink:        #f4f4f2;
@@ -35,8 +45,8 @@
 
 /* Each page's own accent: Work electric blue, UGC lime, Travel teal; the
    home page keeps the record red. Set from <body data-title-move>. */
-body[data-title-move="focus"] { --accent: #4f8cff; --accent-rgb: 79, 140, 255; --select: #3567d6; }
-body[data-title-move="pop"]   { --accent: #a3e635; --accent-rgb: 163, 230, 53; }
+body[data-title-move="film"] { --accent: #4f8cff; --accent-rgb: 79, 140, 255; --select: #3567d6; }
+body[data-title-move="swipe"]   { --accent: #a3e635; --accent-rgb: 163, 230, 53; }
 body[data-title-move="flip"]  { --accent: #2dd4bf; --accent-rgb: 45, 212, 191; }
 
 /* ---- Base ---- */
@@ -255,16 +265,7 @@ img { display: block; max-width: 100%; }
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  --c: rgba(244, 244, 242, 0.9);
-  background:
-    linear-gradient(var(--c), var(--c)) top left / 28px 2px,
-    linear-gradient(var(--c), var(--c)) top left / 2px 28px,
-    linear-gradient(var(--c), var(--c)) top right / 28px 2px,
-    linear-gradient(var(--c), var(--c)) top right / 2px 28px,
-    linear-gradient(var(--c), var(--c)) bottom left / 28px 2px,
-    linear-gradient(var(--c), var(--c)) bottom left / 2px 28px,
-    linear-gradient(var(--c), var(--c)) bottom right / 28px 2px,
-    linear-gradient(var(--c), var(--c)) bottom right / 2px 28px;
+  background: var(--frame-marks);
   background-repeat: no-repeat;
 }
 .door::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: 3px; background: var(--line-red); transform: scaleX(0); transform-origin: 0 50%; }
@@ -296,15 +297,10 @@ img { display: block; max-width: 100%; }
 .doors .door:focus-visible .door-media { animation: none; opacity: 1; }
 .doors .door:focus-visible::after { animation: none; opacity: 1; }
 
-/* Chosen: the camera pushes into the door until it fills the window (site.js
-   sets --push), and the next page melts in over it. */
+/* Chosen: the picture stays as it is; the page change (below) does the moving. */
 .choose { position: relative; overflow-x: clip; }
-.choose:has(.is-chosen) { z-index: 150; }
-.doors.is-chosen .door:not(.is-picked) { opacity: 0; transition: opacity 0.3s ease-out; }
-.doors.is-chosen .is-picked { z-index: 1; transform: var(--push); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); will-change: transform; }   /* quickest at the start, so the tap answers at once */
-.doors.is-chosen .is-picked .door-media { animation: none; opacity: 1; }
-.doors.is-chosen .is-picked::before, .doors.is-chosen .is-picked::after { animation: none; opacity: 0; }
-.doors.is-chosen .is-picked .door-text { visibility: hidden; }   /* at once, or it is blown up with the photo */
+.doors.is-in .door.is-picked .door-media { animation: none; opacity: 1; }
+.doors.is-in .door.is-picked::before, .doors.is-in .door.is-picked::after { animation: none; opacity: 0; }
 
 /* ============================================================
    CHAPTERS — Work, Services, About: one column, one large title
@@ -324,13 +320,14 @@ img { display: block; max-width: 100%; }
 }
 
 /* ---- Titles: each page has its own move (site.js, playTitles) ----
-   type (home), focus (Work), pop (UGC), flip (Travel); then a red playhead
+   type (home), film (Work), swipe (UGC), flip (Travel); then a red playhead
    line runs under the title once. */
 .chapter-title.is-split, .contact-title.is-split { position: relative; width: fit-content; max-width: 100%; }
 .contact-title.is-split { margin-inline: auto; }
 .title-word { display: inline-block; white-space: nowrap; }
 .title-letter { display: inline-block; }
-html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters do the arriving */
+.is-split:not([data-move="type"]) .title-letter { letter-spacing: 0; }   /* spacing would push a letter off the middle of its tile */
+.is-split[data-reveal].is-waiting { opacity: 1; transform: none; }   /* the letters do the arriving */
 
 /* type: typed out behind a blinking red cursor */
 .is-split[data-move="type"] { --accent: var(--line-red); }
@@ -349,24 +346,49 @@ html.js .is-split[data-reveal] { opacity: 1; transform: none; }   /* the letters
 .is-split[data-move="type"].is-playing::before { animation: cursor-blink 0.5s steps(1) 8; }
 @keyframes cursor-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
 
-/* focus: a rack focus, letter by letter */
-.is-split[data-move="focus"] .title-letter { opacity: 0; filter: blur(14px); transform: scale(1.35); }
-.is-split[data-move="focus"].is-playing .title-letter {
-  opacity: 1;
-  filter: none;
-  transform: none;
-  transition: opacity 0.5s var(--ease), filter 0.7s var(--ease), transform 0.7s var(--ease);
-  transition-delay: calc(var(--i) * 45ms);
+/* film: a strip of film, one frame per letter. site.js runs it sideways
+   until each frame stops on its letter; four sprocket holes per frame, so
+   the holes line up from one frame to the next. While it runs, the holes
+   belong to the strip (.title-reel) and travel with the letters. */
+.is-split[data-move="film"] {
+  --holes: linear-gradient(90deg, transparent 28%, rgba(244, 244, 242, 0.3) 28% 72%, transparent 72%);
+  letter-spacing: 0;
+}
+.is-split[data-move="film"] .title-letter {
+  min-width: 1.12em;   /* every frame the same; only M and W need more */
+  padding: 0.24em 0.08em 0.2em;
+  text-align: center;
+  background: var(--holes) 0 0.06em / 25% 0.08em repeat-x, var(--holes) 0 calc(100% - 0.06em) / 25% 0.08em repeat-x, #15171d;
+  box-shadow: inset 1px 0 0 rgba(244, 244, 242, 0.12);
+  clip-path: inset(0);
+}
+.is-split[data-move="film"] .title-letter.is-running { background: #15171d; }
+
+/* swipe: a row of phone screens. site.js swipes each one up, like a feed,
+   until its letter comes by. */
+.is-split[data-move="swipe"] { letter-spacing: 0; }
+.is-split[data-move="swipe"] .title-letter {
+  min-width: 1.12em;   /* every phone the same; only M and W need more */
+  margin: 0 0.05em;
+  padding: 0.36em 0.08em 0.4em;
+  text-align: center;
+  background: linear-gradient(rgba(244, 244, 242, 0.45) 0 0) 50% calc(100% - 0.1em) / 34% 0.035em no-repeat #14161b;
+  border-radius: 0.16em;
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.45);
+  clip-path: inset(0 round 0.16em);
 }
 
-/* pop: captions on a vertical video, each letter bouncing up with a tilt */
-.is-split[data-move="pop"] .title-letter { opacity: 0; transform: translateY(0.6em) scale(0.3) rotate(-14deg); }
-.is-split[data-move="pop"] .title-letter:nth-child(even) { transform: translateY(0.6em) scale(0.3) rotate(14deg); }
-.is-split[data-move="pop"].is-playing .title-letter { animation: caption-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(var(--i) * 55ms); }
-@keyframes caption-pop {
-  0%   { opacity: 0; transform: translateY(0.6em) scale(0.3) rotate(-14deg); }
-  60%  { opacity: 1; color: var(--accent); }
-  100% { opacity: 1; transform: none; color: inherit; }
+/* The run of letters inside a film frame or phone screen while it moves. */
+.title-reel { position: relative; display: block; }
+.title-reel > span { position: absolute; left: 0; top: 0; width: 100%; }
+[data-move="film"] .title-reel::before {
+  content: "";
+  position: absolute;
+  top: -0.24em;
+  bottom: -0.2em;
+  left: calc(var(--run) * -1 - 0.08em);
+  right: -0.08em;
+  background: var(--holes) 100% 0.06em / var(--hole) 0.08em repeat-x, var(--holes) 100% calc(100% - 0.06em) / var(--hole) 0.08em repeat-x;
 }
 
 /* flip: a departure board. Each letter sits on its own tile; site.js
@@ -412,27 +434,36 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .i
   @view-transition { navigation: auto; }
 }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.28s; animation-timing-function: ease-out; }
-/* A chosen door carries on growing over the new page, from wherever it had
-   got to, up to that page's empty window-sized box, then clears. */
-.doors.is-chosen .is-picked,
-body:not([data-title-move="type"])::before { view-transition-name: door; }
-body:not([data-title-move="type"])::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-::view-transition-group(door) { animation-duration: 0.5s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
-::view-transition-old(door) { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: normal; animation: door-clear 0.5s linear both; }
-@keyframes door-clear { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
+/* Through a door: the door's frame opens out to the edges of the window with
+   the new page already inside it. Nothing is enlarged, so nothing goes soft:
+   the page is only uncovered, and the door's picture fades at its own size.
+   .via-door and the --door-* edges are set by the script in each page's <head>. */
+.doors .is-picked { view-transition-name: door; }
+.doors .is-picked .door-text { visibility: hidden; }   /* or the label hangs over the new page's title */
+.via-door::view-transition-old(root) { mix-blend-mode: normal; animation: step-back 0.5s ease-out both; }
+.via-door::view-transition-new(root) { mix-blend-mode: normal; animation: doorway 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) both; }
+.via-door::view-transition-group(door) {
+  box-sizing: border-box;
+  padding: 14px;
+  background: var(--frame-marks);
+  background-repeat: no-repeat;
+  background-origin: content-box;
+  animation: frame-open 0.5s cubic-bezier(0.3, 0.7, 0.2, 1) both, frame-gone 0.2s linear 0.3s forwards;
+}
+.via-door::view-transition-old(door) { width: 100%; height: 100%; object-fit: none; mix-blend-mode: normal; animation: frame-gone 0.18s ease-out both; }
+@keyframes doorway { from { clip-path: inset(var(--door-t) var(--door-r) var(--door-b) var(--door-l) round 6px); } to { clip-path: inset(0 0 0 0 round 0); } }
+@keyframes frame-open { to { width: 100%; height: 100%; transform: none; } }
+@keyframes frame-gone { to { opacity: 0; } }
+@keyframes step-back { to { opacity: 0.2; } }
 @supports not (view-transition-name: none) {
   html.js body > main, html.js .site-header { animation: page-fade 0.4s linear backwards; }
 }
 @keyframes page-fade { from { opacity: 0; } }
 @keyframes page-in { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
 
-/* Content blocks fade and lift into place the first time they arrive. */
-html.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
-}
-html.js [data-reveal].is-in { opacity: 1; transform: none; }
+/* Content blocks fade and lift into place when they are first scrolled to. */
+[data-reveal].is-waiting { opacity: 0; transform: translateY(16px); }
+[data-reveal].is-in { transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
 
 /* ---- Work: each film played back in the viewfinder ---- */
 .film {
@@ -572,14 +603,12 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   pointer-events: none;
 }
 .about-sky { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; pointer-events: none; }
-/* Hao's own photo behind the title on Work and Travel. It scrolls away with
-   the title, fading into the page's ground, and costs nothing after that. */
-.page-photo { position: absolute; top: 0; left: 0; right: 0; z-index: -1; height: 80vh; height: 80svh; overflow: hidden; pointer-events: none; }
-.page-photo img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; animation: photo-settle 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
-.page-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(11, 12, 16, 0.25), rgba(11, 12, 16, 0.35) 40%, var(--ground)); }
+/* Hao's own photo behind the title on Work and Travel: it stands still,
+   scrolls away with the title, and fades into the page. */
+.page-photo { position: absolute; top: 0; left: 0; right: 0; z-index: -1; height: 80vh; height: 80svh; overflow: hidden; pointer-events: none; background: var(--ground); -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.page-photo img { width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
 .page-photo ~ main .page-intro .page-line { color: var(--ink); }
-@keyframes photo-settle { from { transform: scale(1.08); } }
-/* The moving background behind UGC, and behind the Press record footer on
+/* The moving background behind Work, UGC and Travel, and behind the Press record footer on
    every page (site.js, the skies). */
 .page-sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 .contact { isolation: isolate; }
@@ -695,27 +724,38 @@ body[data-title-move]:not([data-title-move="type"]) .chapter:not(.page-intro) .c
   text-transform: uppercase;
   color: var(--accent);
 }
-.map { position: relative; margin: 32px 0 0; }
-.map-world { width: 100%; height: auto; opacity: 0.55; }
-.pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.3); }
-.pin::before { content: ""; position: absolute; inset: -9px; }   /* a bigger target for a finger */
-.pin:hover, .pin:focus-visible { z-index: 1; text-decoration: none; background: var(--ink); }
-.pin-name {
-  position: absolute;
-  left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%);
-  padding: 2px 8px;
-  border-radius: 3px;
-  background: var(--surface);
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
+/* The map: only the land and city lights of Earth at night, on a see-through
+   picture whose edges fade, so the page shows behind them. Each place is a
+   small round photo with its name (site.js, drawMap). */
+.map { margin: 20px 0 0; }
+.region { position: relative; }
+.region > img { display: block; width: 100%; height: auto; }
+.region-name { position: absolute; left: 30%; bottom: 0; margin: 0; transform: translateX(-50%); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.region-name--asia { left: 78%; }
+.strings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.strings line { stroke: var(--ink); stroke-width: 1; opacity: 0.35; }
+.strings circle { fill: var(--accent); }
+.spot { position: absolute; width: max-content; transform: translate(-50%, -50%); font-size: 0.66rem; font-weight: 600; line-height: 1.3; text-align: center; white-space: nowrap; text-shadow: 0 0 4px var(--ground), 0 0 8px var(--ground); }
+.spot:hover, .spot:focus-visible { z-index: 1; text-decoration: none; }
+.spot img { display: block; width: 30px; height: 30px; margin: 0 auto 2px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--ink); transition: transform 0.2s var(--ease); }
+.spot:hover img, .spot:focus-visible img { transform: scale(1.25); }
+.region.is-empty .spot, .region.is-empty .strings { opacity: 0; }
+.region.is-filling .spot { animation: spot-in 0.5s var(--ease) backwards; }
+.region.is-filling .spot:nth-of-type(3n + 2) { animation-delay: 0.12s; }
+.region.is-filling .spot:nth-of-type(3n) { animation-delay: 0.24s; }
+@keyframes spot-in { from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } }
+.map-credit { margin: 14px 0 0; font-size: 0.72rem; color: var(--muted); }
+@media (max-width: 860px) {
+  /* Swiped sideways, from North America across to Asia. */
+  .map { margin-inline: calc(var(--margin) * -1); overflow-x: auto; scrollbar-width: none; }
+  .map::-webkit-scrollbar { display: none; }
+  .region { width: max-content; max-width: none; }
+  .region > img { width: auto; height: 250px; }
+  .region-name { white-space: nowrap; }
+  .region-name:not(.region-name--asia)::after { content: " · swipe for Asia →"; color: var(--accent); letter-spacing: 0.04em; text-transform: none; }
+  .spot { font-size: 0.6rem; }
+  .spot img { width: 24px; height: 24px; }
 }
-.pin:hover .pin-name, .pin:focus-visible .pin-name { opacity: 1; }
 .place-name { margin: -6px 0 0; font-size: clamp(1.2rem, 1.8vw, 1.6rem); font-weight: 700; font-stretch: 112%; }
 .place-media {
   margin: 0;
@@ -1108,10 +1148,9 @@ body.modal-lock { overflow: hidden; }
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  html.js [data-reveal], .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
-  html.js [data-reveal] { opacity: 1; transform: none; }
+  [data-reveal].is-in, .viewer, .modal-backdrop, .modal-box, .service { transition: none; }
   .modal-box { transform: none; }
-  .doors .door, .doors .door-media, .doors .door-label, .doors .door::before, .doors .door::after, .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header, .page-photo img { animation: none !important; }
+  .doors .door, .doors .door-media, .doors .door-label, .doors .door::before, .doors .door::after, .record-button::after, .status-dot::after, .vf-rec::before, html.js body > main, html.js .site-header { animation: none !important; }
   .is-split .title-letter { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; animation: none !important; }
   .is-split::before, .is-split::after { display: none; }
   .hero-photo { transition: none; }

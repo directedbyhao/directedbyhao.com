@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- The sha256 is of the one-line <script> below: change that line and
        this hash must change with it. Adding a new source: README, "Security". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; object-src 'none'; frame-src 'none'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-irT78T59NTiYm58uy/FWLdtPMBVYqC3nysz4sMdSSOE='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; object-src 'none'; frame-src 'none'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
   <!-- Effects that need JavaScript start hidden only when this class is set,
        so a visitor without scripts never meets a blank state. -->
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js'); try { var door = sessionStorage.getItem('via-door'); if (door) { sessionStorage.removeItem('via-door'); document.documentElement.classList.add('via-door'); door.split(' ').forEach(function (edge, i) { document.documentElement.style.setProperty('--door-' + 'trbl'[i], edge + 'px'); }); } } catch (blocked) {}</script>
 
   <!-- ===== EDIT ME: page title (shows in the browser tab) ===== -->
   <title>Travel — Hao Bui</title>
@@ -25,13 +25,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/site.css?v=9" />
+  <link rel="stylesheet" href="assets/css/site.css?v=26" />
 </head>
 
 <body data-title-move="flip">
 
+  <canvas class="page-sky" data-sky="prints" aria-hidden="true"></canvas>
   <!-- EDIT ME: the photo behind the title -->
-  <div class="page-photo" aria-hidden="true"><img src="assets/images/hero/jeju-coast-at-dusk.jpg" alt="" width="1600" height="900" fetchpriority="high" /></div>
+  <div class="page-photo" aria-hidden="true"><img src="assets/images/hero/jeju-coast-at-dusk.jpg" alt="" width="1600" height="900" fetchpriority="high" decoding="sync" /></div>
 
   <header class="site-header">
     <a class="brand" href="index.html">directedbyhao</a>
@@ -48,7 +49,9 @@
     <!-- Open question: the page was called "Off the road"; the tab now says
          Travel. EDIT ME: the title and the line under it. -->
     <section id="top" class="chapter page-intro">
-      <h1 class="chapter-title">Travel</h1>
+      <!-- Each letter sits on its own departure-board tile. To change the word, change the letters and the aria-label. -->
+      <!-- [html-validate-disable-next aria-label-misuse -- a heading may have one; it spells the word for screen readers] -->
+      <h1 class="chapter-title is-split" data-move="flip" aria-label="Travel"><span class="title-word" aria-hidden="true"><span class="title-letter">T</span><span class="title-letter">r</span><span class="title-letter">a</span><span class="title-letter">v</span><span class="title-letter">e</span><span class="title-letter">l</span></span></h1>
       <p class="page-line">Where Hao has been with a camera: the places, the photos and the vlogs.</p>
       <p class="road-links">
         <a class="btn" href="https://www.youtube.com/@haoismylife/videos" target="_blank" rel="noopener noreferrer"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="M10 9.2v5.6l4.6-2.8z" fill="currentColor" stroke="none"/></svg>All videos on YouTube</a>
@@ -70,13 +73,21 @@
          assets/images/places/<city>/.
          ============================================================ -->
     <section id="places" class="chapter">
-      <h2 class="chapter-title" data-reveal>Places</h2>
-      <!-- The map: the Robinson world cropped above Antarctica. site.js puts
-           a pin on it for every place below, from its data-lat and data-lon,
-           and each pin jumps to that place. -->
+      <!-- [html-validate-disable-next aria-label-misuse -- a heading may have one; it spells the word for screen readers] -->
+      <h2 class="chapter-title is-split" data-move="flip" aria-label="Places" data-reveal><span class="title-word" aria-hidden="true"><span class="title-letter">P</span><span class="title-letter">l</span><span class="title-letter">a</span><span class="title-letter">c</span><span class="title-letter">e</span><span class="title-letter">s</span></span></h2>
+      <!-- The map (site.js, drawMap): every place below that falls inside the
+           picture gets a small round copy of its first picture. The numbers are, for
+           North America and then Asia: west, east, north and south in degrees, and
+           where that part starts and ends across the picture (0 to 1). They change
+           only with the picture. -->
       <div class="map" data-reveal>
-        <img class="map-world" src="assets/images/places/world.png" alt="" width="2400" height="1048" />
+        <div class="region" data-parts="-138 -60 57 18.98 0.0000 0.6340, 84 149 48 4.49 0.4715 1.0000">
+          <img src="assets/images/places/places-at-night.webp" alt="" width="2000" height="819" />
+          <p class="region-name">North America</p>
+          <p class="region-name region-name--asia">Asia</p>
+        </div>
       </div>
+      <p class="map-credit">Night lights: NASA Earth Observatory</p>
       <ol class="places">
       <li class="place" id="tokyo" data-lat="35.68" data-lon="139.69" data-country="Japan">
         <h3 class="place-name">Tokyo</h3>
@@ -237,7 +248,7 @@
             <p class="media-when mono">Jul 10, 2026 · Massachusetts</p>
           </li>
           <li>
-            <a class="clip" href="https://www.youtube.com/watch?v=9IEeTH36jbw" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/8IEeTH36jbw/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
+            <a class="clip" href="https://www.youtube.com/watch?v=26IEeTH36jbw" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube"><img src="https://i.ytimg.com/vi/8IEeTH36jbw/maxresdefault.jpg" alt="" width="1280" height="720" loading="lazy" /></a>
             <p class="media-title">Making the Most of My Last Days Before University</p>
             <p class="media-when mono">Jun 28, 2026</p>
           </li>
@@ -494,7 +505,7 @@
     </div>
   </div>
 
-  <script src="assets/js/site.js?v=9"></script>
+  <script src="assets/js/site.js?v=26"></script>
 
 </body>
 </html>

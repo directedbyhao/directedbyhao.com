@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- The sha256 is of the one-line <script> below: change that line and
        this hash must change with it. Adding a new source: README, "Security". -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/x7W7R75k8Roq0WaVRQX9blP4OufE5xbAdzklGxsgpw='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; media-src 'self'; object-src 'none'; frame-src 'none'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-irT78T59NTiYm58uy/FWLdtPMBVYqC3nysz4sMdSSOE='; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https://i.ytimg.com; media-src 'self'; object-src 'none'; frame-src 'none'; form-action https://formspree.io; base-uri 'none'; require-trusted-types-for 'script'; upgrade-insecure-requests" />
   <meta name="referrer" content="no-referrer" />
   <!-- Effects that need JavaScript start hidden only when this class is set,
        so a visitor without scripts never meets a blank state. -->
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js'); try { var door = sessionStorage.getItem('via-door'); if (door) { sessionStorage.removeItem('via-door'); document.documentElement.classList.add('via-door'); door.split(' ').forEach(function (edge, i) { document.documentElement.style.setProperty('--door-' + 'trbl'[i], edge + 'px'); }); } } catch (blocked) {}</script>
 
   <!-- ===== EDIT ME: page title (shows in the browser tab) ===== -->
   <title>UGC — Hao Bui</title>
@@ -25,10 +25,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/site.css?v=9" />
+  <link rel="stylesheet" href="assets/css/site.css?v=26" />
 </head>
 
-<body data-title-move="pop">
+<body data-title-move="swipe">
 
   <canvas class="page-sky" data-sky="phones" aria-hidden="true"></canvas>
 
@@ -45,7 +45,8 @@
   <main>
 
     <section id="top" class="chapter page-intro">
-      <h1 class="chapter-title">UGC</h1>
+      <!-- [html-validate-disable-next aria-label-misuse -- a heading may have one; it spells the word for screen readers] -->
+      <h1 class="chapter-title is-split" data-move="swipe" aria-label="UGC"><span class="title-word" aria-hidden="true"><span class="title-letter">U</span><span class="title-letter">G</span><span class="title-letter">C</span></span></h1>
       <!-- EDIT ME: the line under the title, once who the page is for is decided -->
       <p class="page-line">Vertical videos made for brands to post as their own: on camera, product demos and ads.</p>
     </section>
@@ -62,7 +63,8 @@
          H.264 MP4, 720p or 1080p, under about 30 MB each.
          ============================================================ -->
     <section id="videos" class="chapter">
-      <h2 class="chapter-title" data-reveal>Videos</h2>
+      <!-- [html-validate-disable-next aria-label-misuse -- a heading may have one; it spells the word for screen readers] -->
+      <h2 class="chapter-title is-split" data-move="swipe" aria-label="Videos" data-reveal><span class="title-word" aria-hidden="true"><span class="title-letter">V</span><span class="title-letter">i</span><span class="title-letter">d</span><span class="title-letter">e</span><span class="title-letter">o</span><span class="title-letter">s</span></span></h2>
       <ul class="ugc-grid" data-reveal>
         <li class="ugc-soon">
           <p class="mono">Coming soon</p>
@@ -163,7 +165,7 @@
     </div>
   </div>
 
-  <script src="assets/js/site.js?v=9"></script>
+  <script src="assets/js/site.js?v=26"></script>
 
 </body>
 </html>

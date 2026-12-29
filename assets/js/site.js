@@ -167,25 +167,22 @@
   }
 
   /* ---------- home: going through a door ----------
-     The page starts opening at once. The chosen door grows while it loads,
-     and the browser melts one into the other the moment it is ready (the
-     stylesheet's @view-transition), so the animation never adds a wait. A
-     click with a modifier key (a new tab) and reduced motion just go there. */
+     The link opens its page at once. All this does is mark the chosen door,
+     and leave its edges for the next page's <head>, so the page can open out
+     of the door's frame (the stylesheet's @view-transition). */
 
-  function pushThroughDoor() {
+  function openThroughDoor() {
     var doors = document.querySelector('.doors');
     if (!doors || reducedMotion) return;
     doors.addEventListener('click', function (event) {
       var door = event.target.closest('.door');
       if (!door || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (doors.classList.contains('is-chosen')) return;
-      var box = door.getBoundingClientRect();
-      var x = window.innerWidth / 2 - (box.left + box.width / 2);
-      var y = window.innerHeight / 2 - (box.top + box.height / 2);
-      var scale = Math.max(window.innerWidth / box.width, window.innerHeight / box.height) * 1.04;
-      door.style.setProperty('--push', 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')');
+      doors.querySelectorAll('.is-picked').forEach(function (other) { other.classList.remove('is-picked'); });
       door.classList.add('is-picked');
-      doors.classList.add('is-chosen');
+      door.querySelector('.door-clip').pause();
+      var box = door.getBoundingClientRect();
+      var edges = [box.top, window.innerWidth - box.right, window.innerHeight - box.bottom, box.left];
+      try { sessionStorage.setItem('via-door', edges.map(function (edge) { return Math.max(0, Math.round(edge)); }).join(' ')); } catch (blocked) { /* the page still opens, with the plain melt */ }
     });
     // The three pages and their title photos are fetched as the doors come into view.
     whenFirstSeen([doors], 0, function () {
@@ -194,7 +191,6 @@
     });
     // Put back as the page is left, so the Back button finds all three doors.
     window.addEventListener('pagehide', function () {
-      doors.classList.remove('is-chosen');
       doors.querySelectorAll('.is-picked').forEach(function (door) { door.classList.remove('is-picked'); });
     });
   }
@@ -220,49 +216,103 @@
     document.querySelectorAll('.hero, .choose').forEach(function (section) { observer.observe(section); });
   }
 
-  /* ---------- Travel: a pin on the map for every place ----------
-     The map image is the Robinson projection of the whole world, centred
-     on 10°E and cropped above Antarctica (Wikimedia's BlankMap-World). A
-     latitude and longitude convert to a position on it with the standard
-     Robinson table, as a fraction of the image, so pins stay put at any
-     size. Each pin is a link to its place further down the page. */
+  /* ---------- Travel: the map ----------
+     The .region is one picture made of two parts of the world, North America
+     and Asia, joined side by side; travel.html has the edges of each part
+     (Mercator projection). Every place below that falls inside a part gets a small round copy of its first picture, tied to its spot on the map and
+     linking to it. Photos that would overlap push each other apart.
+     shortcut: a place outside both parts (Europe, say) gets no photo until
+     the picture is cut again, wider. */
 
-  var MAP_CENTRAL_MERIDIAN = 10;
-  var ROBINSON_HEIGHT_TO_WIDTH = 1218 / 2400;   // the full map, before the crop
-  var ROBINSON_LENGTH = [1.0000, 0.9986, 0.9954, 0.9900, 0.9822, 0.9730, 0.9600, 0.9427, 0.9216,
-                         0.8962, 0.8679, 0.8350, 0.7986, 0.7597, 0.7186, 0.6732, 0.6213, 0.5722, 0.4958];
-  var ROBINSON_HEIGHT = [0.0000, 0.0620, 0.1240, 0.1860, 0.2480, 0.3100, 0.3720, 0.4340, 0.4958,
-                         0.5571, 0.6176, 0.6769, 0.7346, 0.7903, 0.8435, 0.8936, 0.9394, 0.9761, 1.0000];
+  function mercator(latitude) { return Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360)); }
 
-  function robinsonPoint(latitude, longitude) {
-    var north = Math.abs(latitude);
-    var row = Math.min(Math.floor(north / 5), 17);
-    var between = (north - row * 5) / 5;
-    var length = ROBINSON_LENGTH[row] + (ROBINSON_LENGTH[row + 1] - ROBINSON_LENGTH[row]) * between;
-    var height = ROBINSON_HEIGHT[row] + (ROBINSON_HEIGHT[row + 1] - ROBINSON_HEIGHT[row]) * between;
-    var east = longitude - MAP_CENTRAL_MERIDIAN;
-    if (east < -180) east += 360;          // the far Pacific wraps to the right edge
-    return { x: 0.5 + (east / 180) * 0.5 * length, y: 0.5 - (latitude < 0 ? -height : height) * 0.5 };
+  function svgPart(tag, attributes, parent) {
+    var part = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    Object.keys(attributes).forEach(function (name) { part.setAttribute(name, attributes[name]); });
+    parent.appendChild(part);
+    return part;
   }
 
-  function pinPlacesOnMap() {
-    var map = document.querySelector('.map');
-    if (!map) return;
-    var world = map.querySelector('.map-world');
-    var yStretch = ROBINSON_HEIGHT_TO_WIDTH / (world.getAttribute('height') / world.getAttribute('width'));
-    document.querySelectorAll('.place[id]').forEach(function (place) {
+  function makeSpot(place, region) {
+    var x, y;
+    var isInside = region.dataset.parts.split(',').some(function (part) {
+      var edge = part.trim().split(' ').map(Number), top = mercator(edge[2]);   // west, east, north, south, start, end
+      x = (place.dataset.lon - edge[0]) / (edge[1] - edge[0]);
+      y = (top - mercator(+place.dataset.lat)) / (top - mercator(edge[3]));
+      if (x < 0 || x > 1 || y < 0 || y > 1) return false;
+      x = edge[4] + x * (edge[5] - edge[4]);
+      return true;
+    });
+    if (!isInside) return null;
+    var link = document.createElement('a');
+    link.className = 'spot';
+    link.href = '#' + place.id;
+    var photo = document.createElement('img');
+    photo.alt = '';
+    photo.loading = 'lazy';
+    photo.decoding = 'async';
+    photo.src = place.querySelector('.place-media img').getAttribute('src').replace('maxresdefault', 'mqdefault');
+    link.appendChild(photo);
+    link.appendChild(document.createTextNode(place.querySelector('.place-name').textContent.split(',')[0]));
+    region.appendChild(link);
+    return { link: link, x: x, y: y };
+  }
+
+  // Each photo starts just above its spot; overlapping pairs then move apart
+  // along whichever way is shorter, a little each round, and nothing leaves
+  // the picture.
+  function layOutSpots(region, spots, strings) {
+    var width = region.clientWidth, height = region.clientHeight, gap = 6;
+    spots.forEach(function (spot) {
+      spot.w = spot.link.offsetWidth; spot.h = spot.link.offsetHeight;
+      spot.left = spot.x * width; spot.top = spot.y * height - spot.h * 0.65;
+    });
+    for (var round = 0; round < 300; round++) {
+      spots.forEach(function (a, i) {
+        spots.slice(i + 1).forEach(function (b) {
+          var dx = b.left - a.left, dy = b.top - a.top;
+          var overX = (a.w + b.w) / 2 + gap - Math.abs(dx), overY = (a.h + b.h) / 2 + gap - Math.abs(dy);
+          if (overX <= 0 || overY <= 0) return;
+          if (overX < overY) { var x = (dx < 0 ? -overX : overX) / 2; a.left -= x; b.left += x; }
+          else { var y = (dy < 0 ? -overY : overY) / 2; a.top -= y; b.top += y; }
+        });
+        // Off every spot as well, or a photo hides where it (or a neighbour) belongs.
+        spots.forEach(function (spot) {
+          var dx = a.left - spot.x * width, dy = a.top - spot.y * height;
+          var overX = a.w / 2 + gap - Math.abs(dx), overY = a.h / 2 + gap - Math.abs(dy);
+          if (overX <= 0 || overY <= 0) return;
+          if (overX < overY || round > 150) a.left += dx < 0 ? -overX : overX;     // still stuck between two spots: step aside
+          else a.top += dy < 0 ? -overY : overY;
+        });
+        a.left = Math.min(Math.max(a.left, a.w / 2 + gap), width - a.w / 2 - gap);
+        a.top = Math.min(Math.max(a.top, a.h / 2 + gap), height - a.h / 2 - gap);
+      });
+    }
+    strings.textContent = '';
+    spots.forEach(function (spot) {
+      spot.link.style.left = spot.left + 'px';
+      spot.link.style.top = spot.top + 'px';
+      var x = spot.x * width, y = spot.y * height;
+      svgPart('line', { x1: x, y1: y, x2: spot.left, y2: spot.top }, strings);
+      svgPart('circle', { cx: x, cy: y, r: 2.5 }, strings);
+    });
+  }
+
+  function drawMap() {
+    var places = Array.prototype.slice.call(document.querySelectorAll('.place[id]'));
+    places.forEach(function (place) {
       place.style.setProperty('--n', Math.min(place.querySelectorAll('.place-media > li').length, 5));   // its width in the packed rows
-      var point = robinsonPoint(parseFloat(place.dataset.lat), parseFloat(place.dataset.lon));
-      var pin = document.createElement('a');
-      pin.className = 'pin';
-      pin.href = '#' + place.id;
-      pin.style.left = (point.x * 100).toFixed(2) + '%';
-      pin.style.top = (point.y * yStretch * 100).toFixed(2) + '%';
-      var name = document.createElement('span');
-      name.className = 'pin-name';
-      name.textContent = place.querySelector('.place-name').textContent;
-      pin.appendChild(name);
-      map.appendChild(pin);
+    });
+    document.querySelectorAll('.region').forEach(function (region) {
+      var strings = svgPart('svg', { 'class': 'strings', 'aria-hidden': 'true' }, region);
+      var spots = places.map(function (place) { return makeSpot(place, region); }).filter(Boolean);
+      function layOut() { layOutSpots(region, spots, strings); }
+      layOut();
+      document.fonts.ready.then(layOut);
+      window.addEventListener('resize', layOut);
+      if (reducedMotion || !isBelowScreen(region)) return;
+      region.classList.add('is-empty');
+      whenFirstSeen([region], 0.1, function () { region.classList.replace('is-empty', 'is-filling'); });
     });
   }
 
@@ -350,24 +400,34 @@
     elements.forEach(function (element) { observer.observe(element); });
   }
 
+  // Only what is still below the screen may animate in. What the page opens on
+  // is already painted, so hiding it to bring it back looks like a second load.
+  function isBelowScreen(element) { return element.getBoundingClientRect().top >= window.innerHeight; }
+
   function revealOnArrival() {
-    var blocks = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
-    if (reducedMotion) { blocks.forEach(function (block) { block.classList.add('is-in'); }); return; }
-    whenFirstSeen(blocks, 0.15, function (block) { block.classList.add('is-in'); });
+    var waiting = [];
+    document.querySelectorAll('[data-reveal]').forEach(function (block) {
+      if (!reducedMotion && isBelowScreen(block)) waiting.push(block);
+      else block.classList.add('is-in');
+    });
+    waiting.forEach(function (block) { block.classList.add('is-waiting'); });
+    whenFirstSeen(waiting, 0.15, function (block) { block.classList.replace('is-waiting', 'is-in'); });
   }
 
   /* ---------- titles: each page has its own move ----------
      Each title's letters become spans (the heading keeps its words for
      screen readers through aria-label). The page's <body data-title-move>
-     names its move, which plays once a title is first on screen:
+     names its move, which plays when a title is first scrolled to; the ones
+     the page opens on are already in place. Pointing at or tapping a film,
+     swipe or flip title plays it again:
        type   home    typed out behind a blinking cursor, like a title card
-       focus  Work    a rack focus, each letter pulling from blur to sharp
-       pop    UGC     letters pop up like captions on a vertical video
+       film   Work    a strip of film running sideways, a frame per letter
+       swipe  UGC     phone screens, letters swiped up like a feed
        flip   Travel  a departure board: each letter flaps through the
                       alphabet before landing
-     The stylesheet owns type, focus and pop; flip is run here. */
+     The stylesheet owns type; the others are run here. */
 
-  var FLIP_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var FLIP_CHARACTERS = 'ABCDEFGHIJKLNOPQRSTUVXYZ';     // no M or W: too wide for a tile
   var FLIP_TICK_MS = 55;
 
   function flipBoard(title) {
@@ -375,18 +435,60 @@
       var final = letter.textContent;
       var flips = 5 + index * 2;     // later letters keep flapping a little longer
       var count = 0;
+      letter.style.width = getComputedStyle(letter).width;     // passing letters must not push the others about
       var timer = setInterval(function () {
         count += 1;
         letter.textContent = count >= flips ? final : FLIP_CHARACTERS[Math.floor(Math.random() * FLIP_CHARACTERS.length)];
         letter.animate([{ transform: 'rotateX(80deg)' }, { transform: 'rotateX(0deg)' }], { duration: FLIP_TICK_MS, easing: 'ease-out' });
-        if (count >= flips) clearInterval(timer);
+        if (count >= flips) { clearInterval(timer); letter.style.width = ''; }
       }, FLIP_TICK_MS);
     });
   }
 
+  // Lays random letters behind the real one, to the left (film) or above
+  // (swipe), and slides the row along until the real one is in the tile. Only
+  // the row moves, so nothing is painted again; all sizes are read first.
+  function runReel(title, isFilm) {
+    var letters = Array.prototype.slice.call(title.querySelectorAll('.title-letter'));
+    var sizes = letters.map(function (letter) { return isFilm ? letter.offsetWidth : letter.offsetHeight; });
+    letters.forEach(function (letter, index) {
+      var final = letter.textContent, size = sizes[index];
+      var steps = (isFilm ? 4 : 3) + Math.ceil(index / 2);     // later letters stop a little later
+      function at(step) { return (isFilm ? 'translateX(' : 'translateY(') + step * size + 'px)'; }
+      var reel = document.createElement('span');
+      reel.className = 'title-reel';
+      reel.textContent = final;
+      for (var step = 1; step <= steps; step++) {
+        var passing = document.createElement('span');
+        passing.textContent = pick(FLIP_CHARACTERS);
+        passing.style[isFilm ? 'left' : 'top'] = -step * size + 'px';
+        reel.appendChild(passing);
+      }
+      if (isFilm) {     // its sprocket holes: how far they reach, and four to a frame
+        reel.style.setProperty('--run', steps * size + 'px');
+        reel.style.setProperty('--hole', size / 4 + 'px');
+      }
+      letter.textContent = '';
+      letter.appendChild(reel);
+      letter.classList.add('is-running');
+      var frames = isFilm ? [{ transform: at(steps) }, { transform: at(0) }] : [];
+      for (var left = steps; !isFilm && left >= 0; left--) frames.push({ transform: at(left), easing: 'cubic-bezier(0.5, 0, 0.1, 1)' });
+      reel.animate(frames, isFilm ? { duration: 700 + index * 80, easing: 'cubic-bezier(0.2, 0.6, 0.2, 1)' } : { duration: steps * 180 })
+        .onfinish = function () { letter.textContent = final; letter.classList.remove('is-running'); };
+    });
+  }
+
+  function playTiles(title) {
+    if (title.dataset.busy) return;
+    title.dataset.busy = 'yes';
+    setTimeout(function () { delete title.dataset.busy; }, 2200);     // longer than the longest title takes
+    if (title.dataset.move === 'flip') flipBoard(title);
+    else runReel(title, title.dataset.move === 'film');
+  }
+
   function playTitles() {
     var move = document.body.dataset.titleMove;
-    var titles = Array.prototype.slice.call(document.querySelectorAll('.chapter-title, .contact-title'));
+    var titles = Array.prototype.slice.call(document.querySelectorAll('.chapter-title, .contact-title')).filter(isBelowScreen);
     if (reducedMotion || !move) return;
     titles.forEach(function (title) {
       var text = title.textContent.trim();
@@ -412,7 +514,11 @@
     });
     whenFirstSeen(titles, 0.6, function (title) {
       title.classList.add('is-playing');
-      if (move === 'flip') flipBoard(title);
+      if (move !== 'type') playTiles(title);
+    });
+    if (move === 'type') return;
+    document.querySelectorAll('.is-split').forEach(function (title) {
+      title.addEventListener('pointerenter', function () { playTiles(title); });
     });
   }
 
@@ -422,6 +528,8 @@
      page's --accent-rgb, so each page's background matches its titles.
        bokeh    About: out-of-focus lights, film-strip meteors, flashes
        phones   UGC: vertical phone frames floating up like stories
+       films    Work: the same, as widescreen film frames
+       prints   Travel: the same, as photo prints
        record   Press record: a live audio waveform and rising specks
      Drawn at 1x and about 30 frames a second, so scrolling stays smooth.
      EDIT ME: the counts and timings inside each theme. */
@@ -465,6 +573,58 @@
         return strip.life > 0;
       });
     };
+  }
+
+  // Outlines floating slowly up the page. `ratio` is height to width; `draw`
+  // adds what is inside a frame of width w and height h, centred on 0,0.
+  function floatingFrames(ratio, minWidth, maxWidth, draw) {
+    return function (accent) {
+      var frames = [], sparks = [];
+      function makeFrame(w, h, anywhere) {
+        var width = rand(minWidth, maxWidth);
+        return { x: rand(0, w), y: anywhere ? rand(0, h) : h + width * ratio, w: width, vy: rand(14, 30), turn: rand(-0.25, 0.25), spin: rand(-0.08, 0.08), alpha: rand(0.08, 0.18) };
+      }
+      return {
+        seed: function (w, h) { frames = []; for (var i = 0; i < 12; i++) frames.push(makeFrame(w, h, true)); },
+        step: function (ctx, t, dt, w, h) {
+          frames.forEach(function (frame, index) {
+            frame.y -= frame.vy * dt; frame.turn += frame.spin * dt;
+            var tall = frame.w * ratio;
+            if (frame.y < -tall) frames[index] = makeFrame(w, h, false);
+            ctx.save();
+            ctx.translate(frame.x, frame.y);
+            ctx.rotate(frame.turn);
+            ctx.strokeStyle = 'rgba(' + accent + ',' + frame.alpha + ')';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(-frame.w / 2, -tall / 2, frame.w, tall, frame.w * 0.16); else ctx.rect(-frame.w / 2, -tall / 2, frame.w, tall);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(' + accent + ',' + frame.alpha * 1.4 + ')';
+            draw(ctx, frame.w, tall);
+            ctx.restore();
+          });
+          if (Math.random() < 0.12) sparks.push({ x: rand(0, w), y: h + 10, vy: rand(30, 70), life: 1, size: rand(3, 6) });
+          sparks = sparks.filter(function (spark) {
+            spark.y -= spark.vy * dt; spark.life -= dt * 0.25;
+            ctx.strokeStyle = 'rgba(' + accent + ',' + 0.35 * spark.life + ')';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(spark.x - spark.size, spark.y); ctx.lineTo(spark.x + spark.size, spark.y);
+            ctx.moveTo(spark.x, spark.y - spark.size); ctx.lineTo(spark.x, spark.y + spark.size);
+            ctx.stroke();
+            return spark.life > 0 && spark.y > -10;
+          });
+        }
+      };
+    };
+  }
+  function playMark(ctx, w, h) {
+    var s = Math.min(w, h) * 0.16;
+    ctx.beginPath(); ctx.moveTo(-s * 0.7, -s); ctx.lineTo(s, 0); ctx.lineTo(-s * 0.7, s); ctx.closePath(); ctx.fill();
+  }
+  function printPicture(ctx, w, h) {
+    var edge = w * 0.09;
+    ctx.strokeRect(-w / 2 + edge, -h / 2 + edge, w - edge * 2, h - edge * 4);   // the wide strip is at the bottom
   }
 
   var SKY_THEMES = {
@@ -517,46 +677,9 @@
       };
     },
 
-    phones: function (accent) {
-      var frames = [], sparks = [];
-      function phone(w, h, anywhere) {
-        var width = rand(34, 70);
-        return { x: rand(0, w), y: anywhere ? rand(0, h) : h + width * 2, w: width, vy: rand(14, 30), turn: rand(-0.25, 0.25), spin: rand(-0.08, 0.08), alpha: rand(0.08, 0.18) };
-      }
-      return {
-        seed: function (w, h) { frames = []; for (var i = 0; i < 12; i++) frames.push(phone(w, h, true)); },
-        step: function (ctx, t, dt, w, h) {
-          frames.forEach(function (frame, index) {
-            frame.y -= frame.vy * dt; frame.turn += frame.spin * dt;
-            var tall = frame.w * 16 / 9;
-            if (frame.y < -tall) frames[index] = phone(w, h, false);
-            ctx.save();
-            ctx.translate(frame.x, frame.y);
-            ctx.rotate(frame.turn);
-            ctx.strokeStyle = 'rgba(' + accent + ',' + frame.alpha + ')';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(-frame.w / 2, -tall / 2, frame.w, tall, frame.w * 0.16); else ctx.rect(-frame.w / 2, -tall / 2, frame.w, tall);
-            ctx.stroke();
-            ctx.fillStyle = 'rgba(' + accent + ',' + frame.alpha * 1.4 + ')';
-            var s = frame.w * 0.16;
-            ctx.beginPath(); ctx.moveTo(-s * 0.7, -s); ctx.lineTo(s, 0); ctx.lineTo(-s * 0.7, s); ctx.closePath(); ctx.fill();   // its play button
-            ctx.restore();
-          });
-          if (Math.random() < 0.12) sparks.push({ x: rand(0, w), y: h + 10, vy: rand(30, 70), life: 1, size: rand(3, 6) });
-          sparks = sparks.filter(function (spark) {
-            spark.y -= spark.vy * dt; spark.life -= dt * 0.25;
-            ctx.strokeStyle = 'rgba(' + accent + ',' + 0.35 * spark.life + ')';
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(spark.x - spark.size, spark.y); ctx.lineTo(spark.x + spark.size, spark.y);
-            ctx.moveTo(spark.x, spark.y - spark.size); ctx.lineTo(spark.x, spark.y + spark.size);
-            ctx.stroke();
-            return spark.life > 0 && spark.y > -10;
-          });
-        }
-      };
-    },
+    phones: floatingFrames(16 / 9, 34, 70, playMark),
+    films: floatingFrames(9 / 16, 46, 90, playMark),
+    prints: floatingFrames(1.2, 30, 58, printPicture),
 
     record: function () {
       var red = '224, 57, 46', specks = [];
@@ -724,9 +847,9 @@
   startNameFlicker();
   refreshFromTop();
   playDoorClips();
-  pushThroughDoor();
+  openThroughDoor();
   pauseOffScreen();
-  pinPlacesOnMap();
+  drawMap();
   openResumeOnClick();
   deterVideoSaving();
   playTitles();
@@ -735,6 +858,8 @@
   revealOnArrival();
   underlineCurrentSection();
   expandPhotos();
+  // So a later Back or Forward to this page gets the plain melt.
+  window.addEventListener('pagehide', function () { document.documentElement.classList.remove('via-door'); });
 })();
 
 /* ============================================================
