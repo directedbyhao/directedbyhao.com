@@ -770,7 +770,8 @@
        films    Work: the same, as widescreen film frames
        prints   Travel: the same, as photo prints
        record   Press record: a live audio waveform and rising specks
-     Drawn at 1x and about 30 frames a second, so scrolling stays smooth.
+     Drawn at 1x, about 30 frames a second and not during a scroll, so
+     scrolling stays smooth; only the soundwave (record) never stops.
      EDIT ME: the counts and timings inside each theme. */
 
   function rand(min, max) { return min + Math.random() * (max - min); }
@@ -934,7 +935,7 @@
             var bar = 3 + level * 34;
             ctx.fillRect(x, mid - bar, 4, bar * 2);
           }
-          if (Math.random() < 0.2) specks.push({ x: rand(0, w), y: mid, vy: rand(20, 55), life: 1, r: rand(1, 2.6) });
+          if (Math.random() < dt * 6) specks.push({ x: rand(0, w), y: mid, vy: rand(20, 55), life: 1, r: rand(1, 2.6) });
           specks = specks.filter(function (speck) {
             speck.y -= speck.vy * dt; speck.life -= dt * 0.3;
             ctx.fillStyle = 'rgba(' + red + ',' + 0.5 * speck.life + ')';
@@ -964,11 +965,13 @@
       }
       size();
       if (reducedMotion) { theme.step(ctx, 0, 0, width, height); return; }
+      // The soundwave is light to draw, and a stopped one shows: it is already moving when the scroll reaches it.
+      var isWave = canvas.dataset.sky === 'record';
       var running = false, last = 0, clock = 0;
       function frame(now) {
         if (!running) return;
         requestAnimationFrame(frame);
-        if (now - last < 30 || isScrolling()) return;
+        if (!isWave && (now - last < 30 || isScrolling())) return;
         var dt = Math.min((now - last) / 1000, 0.05);
         last = now; clock += dt * 1000;
         ctx.clearRect(0, 0, width, height);
@@ -978,7 +981,7 @@
         var visible = entries[0].isIntersecting;
         if (visible && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
         if (!visible) running = false;
-      }).observe(canvas);
+      }, { rootMargin: isWave ? '100% 0px' : '0px' }).observe(canvas);
       var resizeTimer = null;
       window.addEventListener('resize', function () {
         if (touchScreen && canvas.offsetWidth === width) return;   // only the address bar hiding or showing
